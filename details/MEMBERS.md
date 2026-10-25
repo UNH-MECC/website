@@ -11,7 +11,7 @@ members:
     title: Faculty Advisor
     titleModifiers: []
     description: Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-  - name: Nick Oullette
+  - name: Nick Ouellette
     photo: ""
     title: Engineer
     titleModifiers:
