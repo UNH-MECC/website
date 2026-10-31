@@ -7,7 +7,7 @@ members:
   - name: Julie Paprocki
     photo: ""
     title: Faculty Advisor
-  - name: Nick Oullette
+  - name: Nick Ouellette
     photo: ""
     title: Ocean Team Lead
   - name: Jess Kamal
