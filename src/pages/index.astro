@@ -6,7 +6,7 @@ const teamEntry = (await getCollection('team'))[0];
 if (!teamEntry) throw new Error('Missing current team roster in details/MEMBERS.md');
 const members = teamEntry.data.members;
 ---
-<BaseLayout title="UNH MECC — Current Project" description="Current project and team of the UNH Marine Energy Collegiate Competition.">
+<BaseLayout title="UNH MECC" description="UNH's Marine Energy Collegiate Competition team.">
   <main id="main">
     <section class="hero compact-page-hero frame" aria-labelledby="page-title">
       <h1 id="page-title">2027 UNH MECC</h1>
@@ -31,10 +31,8 @@ const members = teamEntry.data.members;
             </div>
             <div class="member-info">
               <h3>{member.name}</h3>
-              <p class="member-role">
-                {member.title}{member.titleModifiers.length > 0 && <span> · {member.titleModifiers.join(' · ')}</span>}
-              </p>
-              <p class="member-description">{member.description}</p>
+              <p class="member-role">{member.title}</p>
+              <p class="member-description" aria-hidden={member.description?.trim() ? undefined : 'true'}>{member.description?.trim() || ''}</p>
             </div>
           </article>
         ))}

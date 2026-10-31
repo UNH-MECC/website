@@ -14,8 +14,11 @@ const initialProject = projects[initialIndex];
       <h1>Archive</h1>
     </section>
     {initialProject ? (
-      <section class="archive-book-section frame" aria-label="Browse projects by year" style={`height:${160 + Math.max(0, projects.length - 1) * 60}svh`} data-archive-scroll-section>
-        <div class="archive-book-sticky">
+      <section class="archive-book-section frame" aria-label="Browse projects by year" data-archive-scroll-section>
+        <nav class="archive-fallback" aria-label="Browse projects by year" data-archive-fallback>
+          {projects.map((project) => <a class="archive-fallback-year" href={`/archive/${project.data.year}/`}>{project.data.year}</a>)}
+        </nav>
+        <div class="archive-book-sticky archive-carousel" data-archive-carousel hidden aria-hidden="true">
           <div class="archive-book-stage" data-archive-stage>
             <div class="archive-orbit" data-archive-orbit>
               {projects.map((project, index) => {
@@ -38,6 +41,7 @@ const initialProject = projects[initialIndex];
                     data-images={JSON.stringify(images)}
                     data-image-index="0"
                   >
+                    <span class="archive-card-year" aria-hidden="true">{project.data.year}</span>
                     {images.length > 0 ? (
                       <>
                         <img class="archive-card-image is-current" src={images[0]} alt="" decoding="async" loading={active ? 'eager' : 'lazy'} />
@@ -66,8 +70,11 @@ const initialProject = projects[initialIndex];
 
 <script>
   const scrollSection = document.querySelector<HTMLElement>('[data-archive-scroll-section]');
+  const carousel = document.querySelector<HTMLElement>('[data-archive-carousel]');
+  const fallback = document.querySelector<HTMLElement>('[data-archive-fallback]');
   const stage = document.querySelector<HTMLElement>('[data-archive-stage]');
   const orbit = document.querySelector<HTMLElement>('[data-archive-orbit]');
+  const timeline = document.querySelector<HTMLElement>('.archive-timeline');
   const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-archive-year]'));
   const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-archive-card]'));
   let currentIndex = 0;
@@ -159,6 +166,7 @@ const initialProject = projects[initialIndex];
   const setSelectedIndex = (selectedIndex: number, jumpDirection?: number) => {
     if (!orbit || !cards.length || selectedIndex === currentIndex) return;
     const previousIndex = currentIndex;
+    const focusedPreviousCard = cards[previousIndex]?.contains(document.activeElement) ?? false;
     if (!reducedMotion && previousIndex >= 0) {
       orbit.classList.add('is-transitioning');
       if (transitionTimer !== undefined) window.clearTimeout(transitionTimer);
@@ -194,6 +202,16 @@ const initialProject = projects[initialIndex];
     yearButtons.forEach((button, index) => {
       button.setAttribute('aria-pressed', String(index === currentIndex));
     });
+    if (focusedPreviousCard) yearButtons[currentIndex]?.focus({ preventScroll: true });
+    const selectedYear = yearButtons[currentIndex];
+    if (timeline && selectedYear) {
+      const selectedLeft = selectedYear.offsetLeft - (timeline.clientWidth - selectedYear.offsetWidth) / 2;
+      const maxScrollLeft = timeline.scrollWidth - timeline.clientWidth;
+      timeline.scrollTo({
+        left: Math.max(0, Math.min(maxScrollLeft, selectedLeft)),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
     cards.forEach((card, index) => {
       const selected = index === currentIndex;
       card.classList.toggle('is-active', selected);
@@ -250,13 +268,21 @@ const initialProject = projects[initialIndex];
     setSelectedIndex(targetIndex, direction);
   };
 
-  stage?.addEventListener('pointerdown', (event) => {
+  let listenerController: AbortController | undefined;
+  try {
+    if (!scrollSection || !carousel || !fallback || !stage || !orbit || !timeline || !cards.length || yearButtons.length !== cards.length) {
+      throw new Error('Archive carousel elements are incomplete');
+    }
+    listenerController = new AbortController();
+    const { signal } = listenerController;
+
+  stage.addEventListener('pointerdown', (event) => {
     const card = (event.target as HTMLElement).closest<HTMLAnchorElement>('[data-archive-card].is-active');
     if (!mobileArchive.matches || !card || event.pointerType === 'mouse') return;
     const time = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now();
     pointerStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, card, mode: 'pending', samples: [{ x: event.clientX, time }] };
-  }, { passive: true });
-  stage?.addEventListener('pointermove', (event) => {
+  }, { passive: true, signal });
+  stage.addEventListener('pointermove', (event) => {
     if (!pointerStart || !mobileArchive.matches || !stage) return;
     const time = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now();
     pointerStart.samples.push({ x: event.clientX, time });
@@ -275,8 +301,8 @@ const initialProject = projects[initialIndex];
     cards.forEach((card, index) => {
       card.style.setProperty('--card-x', `${(index - currentIndex) * width + offset}px`);
     });
-  }, { passive: true });
-  stage?.addEventListener('pointerup', (event) => {
+  }, { passive: true, signal });
+  stage.addEventListener('pointerup', (event) => {
     if (!pointerStart || !mobileArchive.matches) { pointerStart = undefined; return; }
     const { pointerId, x, mode, samples } = pointerStart;
     const time = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now();
@@ -301,10 +327,10 @@ const initialProject = projects[initialIndex];
     } else {
       calculateOrbit();
     }
-  }, { passive: true });
+  }, { passive: true, signal });
   const cancelDrag = () => { pointerStart = undefined; orbit?.classList.remove('is-dragging'); calculateOrbit(); };
-  stage?.addEventListener('pointercancel', cancelDrag, { passive: true });
-  stage?.addEventListener('click', (event) => {
+  stage.addEventListener('pointercancel', cancelDrag, { passive: true, signal });
+  stage.addEventListener('click', (event) => {
     const suppressed = suppressedGestureClick;
     if (suppressed && Date.now() >= suppressed.expiresAt) suppressedGestureClick = undefined;
     const click = event as PointerEvent;
@@ -317,25 +343,46 @@ const initialProject = projects[initialIndex];
       event.stopPropagation();
       suppressedGestureClick = undefined;
     }
-  }, true);
+  }, { capture: true, signal });
 
-  calculateOrbit();
-  updateFromScroll();
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  window.addEventListener('scrollend', finishYearJump, { passive: true });
+  window.addEventListener('scroll', handleScroll, { passive: true, signal });
+  window.addEventListener('scrollend', finishYearJump, { passive: true, signal });
   window.addEventListener('resize', () => {
     calculateOrbit();
     scheduleUpdate();
-  }, { passive: true });
+  }, { passive: true, signal });
   mobileArchive.addEventListener('change', () => {
     calculateOrbit();
     scheduleUpdate();
-  });
+  }, { signal });
 
   yearButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const targetIndex = Number(button.dataset.yearIndex);
       if (targetIndex !== currentIndex) setYear(targetIndex);
-    });
+    }, { signal });
   });
+
+    if (!mobileArchive.matches) scrollSection.style.height = `${160 + Math.max(0, cards.length - 1) * 60}svh`;
+    carousel.hidden = false;
+    carousel.setAttribute('aria-hidden', 'false');
+    scrollSection.classList.add('is-enhanced');
+    calculateOrbit();
+    updateFromScroll();
+    carousel.classList.add('is-ready');
+    if (fallback.contains(document.activeElement)) yearButtons[currentIndex]?.focus({ preventScroll: true });
+    fallback.hidden = true;
+  } catch {
+    listenerController?.abort();
+    if (scrollSection) {
+      scrollSection.classList.remove('is-enhanced');
+      scrollSection.style.removeProperty('height');
+    }
+    if (carousel) {
+      carousel.classList.remove('is-ready');
+      carousel.hidden = true;
+      carousel.setAttribute('aria-hidden', 'true');
+    }
+    if (fallback) fallback.hidden = false;
+  }
 </script>

@@ -6,8 +6,7 @@ const memberSchema = z.object({
   name: z.string(),
   photo: z.string().optional(),
   title: z.string(),
-  titleModifiers: z.array(z.string()).default([]),
-  description: z.string(),
+  description: z.string().optional(),
 });
 
 const team = defineCollection({
