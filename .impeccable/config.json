@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist sans",
+        "createdAt": "2026-10-31T21:09:45.521Z",
+        "reason": "user confirmed Geist Sans as the site font"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/pages/archive/index.astro"
+        ],
+        "createdAt": "2026-10-31T22:01:41.770Z",
+        "reason": "Agent: the second carousel image receives its src from images[nextIndex] during crossfade; its missing initial src is intentional"
+      }
+    ]
+  }
+}

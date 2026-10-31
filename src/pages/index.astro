@@ -31,10 +31,8 @@ const members = teamEntry.data.members;
             </div>
             <div class="member-info">
               <h3>{member.name}</h3>
-              <p class="member-role">
-                {member.title}{member.titleModifiers.length > 0 && <span> · {member.titleModifiers.join(' · ')}</span>}
-              </p>
-              <p class="member-description">{member.description}</p>
+              <p class="member-role">{member.title}</p>
+              <p class="member-description" aria-hidden={member.description?.trim() ? undefined : 'true'}>{member.description?.trim() || ''}</p>
             </div>
           </article>
         ))}
