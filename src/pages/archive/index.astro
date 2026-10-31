@@ -41,7 +41,6 @@ const initialProject = projects[initialIndex];
                     data-images={JSON.stringify(images)}
                     data-image-index="0"
                   >
-                    <span class="archive-card-year" aria-hidden="true">{project.data.year}</span>
                     {images.length > 0 ? (
                       <>
                         <img class="archive-card-image is-current" src={images[0]} alt="" decoding="async" loading={active ? 'eager' : 'lazy'} />
