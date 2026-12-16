@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Card } from '@astryxdesign/core/Card';
 import { Carousel } from '@astryxdesign/core/Carousel';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Section } from '@astryxdesign/core/Section';
@@ -11,6 +12,7 @@ import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { TeamMember } from './HomePage';
+import { TeamMemberModal } from './TeamMemberModal';
 
 export interface ArchiveDetailProject {
   year: string;
@@ -28,6 +30,14 @@ export interface ArchiveDetailPageProps {
 
 export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps) {
   const snapPaging = useSnapPaging({ pages: 'item' });
+  const [selectedMemberIndex, setSelectedMemberIndex] = useState<number | null>(
+    null,
+  );
+  const selectedMember =
+    selectedMemberIndex !== null
+      ? project.members[selectedMemberIndex] ?? null
+      : null;
+  const canCycleMembers = project.members.length > 1;
   const heroTitle = project.projectTitle || `${project.year} UNH MECC`;
   const rawImages = project.images ?? [];
   const galleryImages =
@@ -48,13 +58,19 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
       padding={8}
       dividers={hasDetails ? ['start', 'end', 'bottom'] : ['start', 'end']}
       height={hasDetails ? undefined : '100%'}
+      className="mecc-page-section"
     >
       <VStack gap={5}>
         <Heading level={2}>Team</Heading>
 
-        <Grid columns={{ minWidth: 200, max: 4 }} gap={4}>
-          {project.members.map((member) => (
-            <Card key={member.name} padding={4}>
+        <Grid columns={{ minWidth: 200, max: 4 }} gap={4} className="mecc-team-grid">
+          {project.members.map((member, index) => (
+            <ClickableCard
+              key={member.name}
+              label={`View profile for ${member.name}, ${member.title}`}
+              padding={4}
+              onClick={() => setSelectedMemberIndex(index)}
+            >
               <VStack gap={3}>
                 {member.photo ? (
                   <AspectRatio ratio={4 / 5} fit="cover">
@@ -81,7 +97,7 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
                   ) : null}
                 </VStack>
               </VStack>
-            </Card>
+            </ClickableCard>
           ))}
         </Grid>
       </VStack>
@@ -90,7 +106,12 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
 
   return (
     <VStack gap={0} height="100%">
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="mecc-page-section"
+      >
         <VStack gap={3}>
           <Heading level={1} type="display-1" className="archive-serif-title">
             {heroTitle}
@@ -98,7 +119,12 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
         </VStack>
       </Section>
 
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="mecc-page-section"
+      >
         {galleryImages.length > 0 ? (
           <Carousel
             gap={0}
@@ -147,6 +173,7 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
             padding={8}
             dividers={['start', 'end']}
             height="100%"
+            className="mecc-page-section"
           >
             <VStack gap={4}>
               {hasDescription ? (
@@ -165,9 +192,34 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
             padding={8}
             dividers={['start', 'end']}
             height="100%"
+            className="mecc-page-section"
           />
         </StackItem>
       ) : null}
+
+      <TeamMemberModal
+        member={selectedMember}
+        onClose={() => setSelectedMemberIndex(null)}
+        onPrevious={
+          canCycleMembers
+            ? () =>
+                setSelectedMemberIndex((prev) =>
+                  prev !== null
+                    ? (prev - 1 + project.members.length) %
+                      project.members.length
+                    : null,
+                )
+            : undefined
+        }
+        onNext={
+          canCycleMembers
+            ? () =>
+                setSelectedMemberIndex((prev) =>
+                  prev !== null ? (prev + 1) % project.members.length : null,
+                )
+            : undefined
+        }
+      />
     </VStack>
   );
 }

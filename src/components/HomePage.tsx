@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Card } from '@astryxdesign/core/Card';
 import { Carousel } from '@astryxdesign/core/Carousel';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Section } from '@astryxdesign/core/Section';
@@ -9,12 +11,18 @@ import { useSnapPaging } from '@astryxdesign/core/SnapPaging';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import { TeamMemberModal } from './TeamMemberModal';
 
 export interface TeamMember {
   name: string;
   photo?: string;
   title: string;
   description?: string;
+  bio?: string;
+  major?: string;
+  graduationYear?: string;
+  linkedin?: string;
+  github?: string;
 }
 
 export interface HomePageProps {
@@ -36,10 +44,21 @@ const SPONSORS = [
 
 export function HomePage({ members }: HomePageProps) {
   const snapPaging = useSnapPaging({ pages: 'item' });
+  const [selectedMemberIndex, setSelectedMemberIndex] = useState<number | null>(
+    null,
+  );
+  const selectedMember =
+    selectedMemberIndex !== null ? members[selectedMemberIndex] ?? null : null;
+  const canCycleMembers = members.length > 1;
 
   return (
     <VStack gap={0} height="100%">
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="mecc-page-section"
+      >
         <VStack gap={3}>
           <Heading level={1} type="display-1" className="archive-serif-title">
             2027 UNH MECC
@@ -47,7 +66,12 @@ export function HomePage({ members }: HomePageProps) {
         </VStack>
       </Section>
 
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="mecc-page-section"
+      >
         {PROJECT_IMAGES.length > 0 ? (
           <Carousel
             gap={0}
@@ -81,15 +105,25 @@ export function HomePage({ members }: HomePageProps) {
         )}
       </Section>
 
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="mecc-page-section"
+      >
         <VStack gap={5}>
           <Heading level={2} id="team">
             Team
           </Heading>
 
-          <Grid columns={{ minWidth: 220, max: 4 }} gap={5}>
-            {members.map((member) => (
-              <Card key={member.name} padding={4}>
+          <Grid columns={{ minWidth: 220, max: 4 }} gap={5} className="mecc-team-grid">
+            {members.map((member, index) => (
+              <ClickableCard
+                key={member.name}
+                label={`View profile for ${member.name}, ${member.title}`}
+                padding={4}
+                onClick={() => setSelectedMemberIndex(index)}
+              >
                 <VStack gap={3}>
                   {member.photo ? (
                     <AspectRatio ratio={4 / 5} fit="cover">
@@ -116,14 +150,20 @@ export function HomePage({ members }: HomePageProps) {
                     ) : null}
                   </VStack>
                 </VStack>
-              </Card>
+              </ClickableCard>
             ))}
           </Grid>
         </VStack>
       </Section>
 
       <StackItem size="fill">
-        <Section variant="transparent" padding={8} dividers={['start', 'end']} height="100%">
+        <Section
+          variant="transparent"
+          padding={8}
+          dividers={['start', 'end']}
+          height="100%"
+          className="mecc-page-section"
+        >
           <VStack gap={5}>
             <Heading level={2} id="sponsors">
               Sponsors
@@ -143,6 +183,28 @@ export function HomePage({ members }: HomePageProps) {
           </VStack>
         </Section>
       </StackItem>
+      <TeamMemberModal
+        member={selectedMember}
+        onClose={() => setSelectedMemberIndex(null)}
+        onPrevious={
+          canCycleMembers
+            ? () =>
+                setSelectedMemberIndex((prev) =>
+                  prev !== null
+                    ? (prev - 1 + members.length) % members.length
+                    : null,
+                )
+            : undefined
+        }
+        onNext={
+          canCycleMembers
+            ? () =>
+                setSelectedMemberIndex((prev) =>
+                  prev !== null ? (prev + 1) % members.length : null,
+                )
+            : undefined
+        }
+      />
     </VStack>
   );
 }

@@ -5,6 +5,7 @@ import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Collapsible, CollapsibleGroup } from '@astryxdesign/core/Collapsible';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -14,9 +15,11 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Section } from '@astryxdesign/core/Section';
 import { StackItem } from '@astryxdesign/core/Stack';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
 import { Toolbar } from '@astryxdesign/core/Toolbar';
 import { VStack } from '@astryxdesign/core/VStack';
+import '../styles/archive-mobile.css';
 
 export interface ArchiveMember {
   name: string;
@@ -170,18 +173,21 @@ export function ArchivePage({ projects }: ArchivePageProps) {
     entries: [initialPath],
     index: 0,
   }));
+  const [collapsedMemberId, setCollapsedMemberId] = useState<string | null>(null);
 
   const selectedPath = historyState.entries[historyState.index] ?? [];
   const canGoBack = historyState.index > 0;
   const canGoForward = historyState.index < historyState.entries.length - 1;
 
   const handleBack = () => {
+    setCollapsedMemberId(null);
     setHistoryState((prev) =>
       prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev,
     );
   };
 
   const handleForward = () => {
+    setCollapsedMemberId(null);
     setHistoryState((prev) =>
       prev.index < prev.entries.length - 1
         ? { ...prev, index: prev.index + 1 }
@@ -190,6 +196,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
   };
 
   const handleSelect = (colIndex: number, item: ExplorerNode) => {
+    setCollapsedMemberId(null);
     setHistoryState((prev) => {
       const current = prev.entries[prev.index] ?? [];
       const nextPath = [...current.slice(0, colIndex), item.id];
@@ -253,9 +260,79 @@ export function ArchivePage({ projects }: ArchivePageProps) {
       };
     }, [tree, selectedPath]);
 
+  const activeYearNode = useMemo(() => {
+    if (!activeYear) return tree[0] ?? null;
+    return tree.find((node) => node.year === activeYear) ?? tree[0] ?? null;
+  }, [tree, activeYear]);
+
+  const activeProject = useMemo(() => {
+    if (!activeYearNode) return projects[0] ?? null;
+    return projects.find((project) => project.year === activeYearNode.year) ?? projects[0] ?? null;
+  }, [projects, activeYearNode]);
+
+  const activeSection: 'overview' | 'team' | 'media' =
+    selectedNodes[1]?.kind === 'team-folder' && (activeProject?.members.length ?? 0) > 0
+      ? 'team'
+      : selectedNodes[1]?.kind === 'media-folder' && (activeProject?.images.length ?? 0) > 0
+        ? 'media'
+        : 'overview';
+
+  const yearChildren = activeYearNode?.type === 'folder' ? activeYearNode.children : [];
+  const teamFolderNode = yearChildren.find((child) => child.kind === 'team-folder');
+  const mediaFolderNode = yearChildren.find((child) => child.kind === 'media-folder');
+  const memberNodes =
+    teamFolderNode?.type === 'folder'
+      ? teamFolderNode.children.filter((child): child is Extract<ExplorerNode, { kind: 'member' }> => child.kind === 'member')
+      : [];
+  const mediaNodes =
+    mediaFolderNode?.type === 'folder'
+      ? mediaFolderNode.children.filter((child): child is Extract<ExplorerNode, { kind: 'media' }> => child.kind === 'media')
+      : [];
+
+  const activeMemberNode =
+    selectedFile?.kind === 'member'
+      ? selectedFile
+      : memberNodes[0] ?? null;
+  const activeMemberId = activeMemberNode?.id ?? '';
+  const mobileAccordionValue =
+    collapsedMemberId === activeMemberId ? '' : activeMemberId;
+
+  const activeMediaNode =
+    selectedFile?.kind === 'media'
+      ? selectedFile
+      : mediaNodes[0] ?? null;
+
+  const handleMobileSelectYear = (year: string) => {
+    const yearNode = tree.find((node) => node.year === year);
+    if (yearNode) {
+      handleSelect(0, yearNode);
+    }
+  };
+
+  const handleMobileSelectSection = (section: 'overview' | 'team' | 'media') => {
+    if (!activeYearNode || activeYearNode.type !== 'folder') return;
+    const targetKind =
+      section === 'team'
+        ? 'team-folder'
+        : section === 'media'
+          ? 'media-folder'
+          : 'overview';
+    const targetNode = activeYearNode.children.find((child) => child.kind === targetKind);
+    if (targetNode) {
+      handleSelect(1, targetNode);
+    }
+  };
+
+  const mobilePanelId = activeProject ? `archive-mobile-panel-${activeProject.year}` : 'archive-mobile-panel';
+
   return (
     <VStack gap={0} height="100%">
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="archive-hero-section"
+      >
         <VStack gap={3}>
           <Heading level={1} type="display-1" className="archive-serif-title">
             Archive
@@ -264,8 +341,14 @@ export function ArchivePage({ projects }: ArchivePageProps) {
       </Section>
 
       <StackItem size="fill">
-        <Section variant="transparent" padding={8} dividers={['start', 'end']} height="100%">
-          <Card padding={0}>
+        <Section
+          variant="transparent"
+          padding={8}
+          dividers={['start', 'end']}
+          height="100%"
+          className="archive-explorer-section"
+        >
+          <Card padding={0} className="archive-desktop-explorer">
             <Layout
               height="auto"
               header={
@@ -300,16 +383,6 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                         </Text>
                       </StackItem>
                     </HStack>
-                  }
-                  endContent={
-                    activeYear ? (
-                      <Button
-                        label="Open Page"
-                        variant="secondary"
-                        size="sm"
-                        href={`/archive/${activeYear}`}
-                      />
-                    ) : undefined
                   }
                 />
               }
@@ -519,6 +592,253 @@ export function ArchivePage({ projects }: ArchivePageProps) {
               }
             />
           </Card>
+
+          <VStack gap={3} width="100%" className="archive-mobile-explorer">
+            <HStack
+              gap={2}
+              width="100%"
+              className="archive-mobile-year-pills"
+              role="group"
+              aria-label="Archive years"
+            >
+              {projects.map((project) => {
+                const isSelected = activeProject?.year === project.year;
+                return (
+                  <Button
+                    key={project.year}
+                    label={project.year}
+                    variant={isSelected ? 'primary' : 'secondary'}
+                    size="sm"
+                    aria-pressed={isSelected}
+                    onClick={() => handleMobileSelectYear(project.year)}
+                  />
+                );
+              })}
+            </HStack>
+
+            {activeProject ? (
+              <Card padding={0} width="100%">
+                <Section
+                  variant="transparent"
+                  paddingInline={4}
+                  paddingBlockStart={2}
+                  paddingBlockEnd={0}
+                >
+                  <TabList
+                    value={activeSection}
+                    onChange={(value) =>
+                      handleMobileSelectSection(value as 'overview' | 'team' | 'media')
+                    }
+                    size="sm"
+                    hasDivider
+                    edge="bleed"
+                    role="tablist"
+                  >
+                    <Tab
+                      value="overview"
+                      label="Overview"
+                      panelId={mobilePanelId}
+                      icon={<Icon icon="info" size="sm" />}
+                    />
+                    {memberNodes.length > 0 ? (
+                      <Tab
+                        value="team"
+                        label="Team"
+                        panelId={mobilePanelId}
+                        icon={<Icon icon="viewColumns" size="sm" />}
+                      />
+                    ) : null}
+                    {mediaNodes.length > 0 ? (
+                      <Tab
+                        value="media"
+                        label="Media"
+                        panelId={mobilePanelId}
+                        icon={<Icon icon="copy" size="sm" />}
+                      />
+                    ) : null}
+                  </TabList>
+                </Section>
+
+                <Section
+                  id={mobilePanelId}
+                  role="tabpanel"
+                  variant="transparent"
+                  padding={4}
+                >
+                  {activeSection === 'overview' ? (
+                    <VStack gap={4}>
+                      {activeProject.coverImage ? (
+                        <AspectRatio ratio={4 / 3} fit="cover">
+                          <img
+                            src={activeProject.coverImage}
+                            alt={`${activeProject.projectTitle || `Project ${activeProject.year}`} cover`}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </AspectRatio>
+                      ) : null}
+
+                      <VStack gap={2}>
+                        <Heading level={2}>
+                          {activeProject.projectTitle || `Project ${activeProject.year}`}
+                        </Heading>
+                        <Text type="body" color="secondary" as="p">
+                          {activeProject.projectDescription || 'Project details coming soon.'}
+                        </Text>
+                      </VStack>
+
+                      <MetadataList title="Project Details">
+                        <MetadataListItem label="Year">
+                          {activeProject.year}
+                        </MetadataListItem>
+                        <MetadataListItem label="Team Members">
+                          {String(activeProject.members.length)}
+                        </MetadataListItem>
+                        <MetadataListItem label="Media Files">
+                          {String(activeProject.images.length)}
+                        </MetadataListItem>
+                      </MetadataList>
+
+                      <HStack gap={2} wrap="wrap">
+                        <Button
+                          label="Open Full Page"
+                          variant="primary"
+                          href={`/archive/${activeProject.year}`}
+                        />
+                      </HStack>
+                    </VStack>
+                  ) : null}
+
+                  {activeSection === 'team' ? (
+                    <VStack gap={4}>
+                      <CollapsibleGroup
+                        type="single"
+                        hasDividers
+                        density="balanced"
+                        value={mobileAccordionValue}
+                        onChange={(next) => {
+                          const nextId = typeof next === 'string' ? next : next[0] ?? '';
+                          if (!nextId) {
+                            setCollapsedMemberId(activeMemberId);
+                            return;
+                          }
+                          setCollapsedMemberId(null);
+                          const targetNode = memberNodes.find((node) => node.id === nextId);
+                          if (targetNode) {
+                            handleSelect(2, targetNode);
+                          }
+                        }}
+                      >
+                        {memberNodes.map((memberNode) => (
+                          <Collapsible
+                            key={memberNode.id}
+                            value={memberNode.id}
+                            trigger={
+                              <HStack as="span" gap={3} vAlign="center" width="100%">
+                                <Avatar
+                                  src={memberNode.member.photo}
+                                  name={memberNode.member.name}
+                                  size="sm"
+                                  tooltip={false}
+                                />
+                                <VStack as="span" gap={0} hAlign="start">
+                                  <Text type="label">{memberNode.member.name}</Text>
+                                  <Text type="supporting" color="secondary">
+                                    {memberNode.member.title}
+                                  </Text>
+                                </VStack>
+                              </HStack>
+                            }
+                          >
+                            <VStack gap={3} paddingBlockStart={2}>
+                              {memberNode.member.photo ? (
+                                <VStack maxWidth={220}>
+                                  <AspectRatio ratio={4 / 5} fit="cover">
+                                    <img
+                                      src={memberNode.member.photo}
+                                      alt={`Photo of ${memberNode.member.name}`}
+                                      loading="lazy"
+                                      decoding="async"
+                                    />
+                                  </AspectRatio>
+                                </VStack>
+                              ) : null}
+
+                              {memberNode.member.description?.trim() ? (
+                                <Text type="body" color="secondary" as="p">
+                                  {memberNode.member.description.trim()}
+                                </Text>
+                              ) : (
+                                <Text type="supporting" color="secondary">
+                                  {memberNode.member.title} · {activeProject.year}
+                                </Text>
+                              )}
+                            </VStack>
+                          </Collapsible>
+                        ))}
+                      </CollapsibleGroup>
+
+                      <HStack gap={2} wrap="wrap">
+                        <Button
+                          label="Open Year Page"
+                          variant="secondary"
+                          href={`/archive/${activeProject.year}`}
+                        />
+                      </HStack>
+                    </VStack>
+                  ) : null}
+
+                  {activeSection === 'media' && activeMediaNode ? (
+                    <VStack gap={4}>
+                      <AspectRatio ratio={4 / 3} fit="cover">
+                        <img
+                          src={activeMediaNode.imageSrc}
+                          alt={`${activeMediaNode.year} project media: ${activeMediaNode.fileName}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </AspectRatio>
+
+                      <Heading level={2}>{activeMediaNode.fileName}</Heading>
+
+                      <MetadataList title="Media">
+                        <MetadataListItem label="Year">
+                          {activeMediaNode.year}
+                        </MetadataListItem>
+                        <MetadataListItem label="File">
+                          {activeMediaNode.fileName}
+                        </MetadataListItem>
+                      </MetadataList>
+
+                      {mediaNodes.length > 1 ? (
+                        <List density="compact" hasDividers edge="outset">
+                          {mediaNodes.map((mediaNode) => (
+                            <ListItem
+                              key={mediaNode.id}
+                              label={mediaNode.fileName}
+                              startContent={
+                                <Icon icon="copy" color="secondary" size="sm" />
+                              }
+                              isSelected={mediaNode.id === activeMediaNode.id}
+                              onClick={() => handleSelect(2, mediaNode)}
+                            />
+                          ))}
+                        </List>
+                      ) : null}
+
+                      <HStack gap={2} wrap="wrap">
+                        <Button
+                          label="Open Year Page"
+                          variant="secondary"
+                          href={`/archive/${activeProject.year}`}
+                        />
+                      </HStack>
+                    </VStack>
+                  ) : null}
+                </Section>
+              </Card>
+            ) : null}
+          </VStack>
         </Section>
       </StackItem>
     </VStack>

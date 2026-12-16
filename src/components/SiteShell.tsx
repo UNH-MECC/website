@@ -14,6 +14,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Center } from '@astryxdesign/core/Center';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Grid } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -29,6 +30,7 @@ import {
 } from '@astryxdesign/core/TopNav';
 import { VStack } from '@astryxdesign/core/VStack';
 import { defaultThemeSlug, themes } from '../astryx-themes';
+import { GridSpotlight } from './GridSpotlight';
 
 export interface SiteShellProps {
   activePath: string;
@@ -50,10 +52,15 @@ export function SiteShell({
   const [renderedMenu, setRenderedMenu] = useState<MegaMenuKind>('archive');
   const [isSocialPinned, setIsSocialPinned] = useState(false);
   const [colorMode, setColorMode] = useState<'light' | 'dark'>('dark');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileArchiveOpen, setIsMobileArchiveOpen] = useState(false);
+  const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const isSocialPinnedRef = useRef(false);
   const measureRef = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLElement | null>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLElement | null>(null);
 
   useIsomorphicLayoutEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -120,6 +127,22 @@ export function SiteShell({
     isSocialPinnedRef.current = false;
     setIsSocialPinned(false);
     setActiveMenu(null);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+    setIsMobileArchiveOpen(false);
+    setIsMobileSocialOpen(false);
+  }, []);
+
+  const syncMobileDrawerTop = useCallback(() => {
+    const headerEl = document.querySelector<HTMLElement>('.astryx-app-shell-header');
+    const drawerEl = mobileDrawerRef.current;
+    if (!headerEl || !drawerEl) {
+      return;
+    }
+    const bottom = Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom));
+    drawerEl.style.setProperty('--mobile-drawer-top', `${bottom}px`);
   }, []);
 
   const handleSocialClick = useCallback(() => {
@@ -198,6 +221,52 @@ export function SiteShell({
     };
   }, [closeImmediately]);
 
+  useIsomorphicLayoutEffect(() => {
+    if (!isMobileMenuOpen) {
+      return;
+    }
+    syncMobileDrawerTop();
+  }, [isMobileMenuOpen, syncMobileDrawerTop]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    if (desktopQuery.matches) {
+      closeMobileMenu();
+      return () => {
+        document.body.style.overflow = previousOverflow;
+      };
+    }
+
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        closeMobileMenu();
+      }
+    };
+
+    const handleDrawerKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMobileMenu();
+        mobileMenuTriggerRef.current?.focus();
+      }
+    };
+
+    desktopQuery.addEventListener('change', handleViewportChange);
+    window.addEventListener('keydown', handleDrawerKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      desktopQuery.removeEventListener('change', handleViewportChange);
+      window.removeEventListener('keydown', handleDrawerKeyDown);
+    };
+  }, [isMobileMenuOpen, closeMobileMenu]);
+
   const isArchive =
     activePath === '/archive' ||
     activePath === '/archive.html' ||
@@ -212,6 +281,7 @@ export function SiteShell({
       <AppShell
         height="auto"
         variant="surface"
+        mobileNav={false}
         topNav={
           <TopNav
             label="UNH MECC navigation"
@@ -253,13 +323,76 @@ export function SiteShell({
               </>
             }
             endContent={
-              <Button
-                label="Contact"
-                variant="primary"
-                size="md"
-                href="/contact"
-                onMouseEnter={closeImmediately}
-              />
+              <HStack gap={2} vAlign="center">
+                <Button
+                  className="mecc-desktop-contact"
+                  label="Contact"
+                  variant="primary"
+                  size="md"
+                  href="/contact"
+                  onMouseEnter={closeImmediately}
+                />
+                <IconButton
+                  ref={mobileMenuTriggerRef}
+                  className="mecc-mobile-menu-trigger"
+                  variant="ghost"
+                  size="md"
+                  icon={
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      aria-hidden="true"
+                      className="mecc-hamburger-svg"
+                      data-open={isMobileMenuOpen ? 'true' : 'false'}
+                    >
+                      <line
+                        className="mecc-hamburger-line mecc-hamburger-line-top"
+                        x1="4"
+                        y1="6"
+                        x2="20"
+                        y2="6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <line
+                        className="mecc-hamburger-line mecc-hamburger-line-middle"
+                        x1="4"
+                        y1="12"
+                        x2="20"
+                        y2="12"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <line
+                        className="mecc-hamburger-line mecc-hamburger-line-bottom"
+                        x1="4"
+                        y1="18"
+                        x2="20"
+                        y2="18"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  }
+                  label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  aria-expanded={isMobileMenuOpen}
+                  aria-controls="mecc-mobile-drawer"
+                  onClick={() => {
+                    closeImmediately();
+                    if (isMobileMenuOpen) {
+                      closeMobileMenu();
+                    } else {
+                      syncMobileDrawerTop();
+                      setIsMobileMenuOpen(true);
+                    }
+                  }}
+                />
+              </HStack>
             }
           />
         }
@@ -323,6 +456,7 @@ export function SiteShell({
                   <Grid columns={2} gap={3}>
                     <ClickableCard
                       href="https://github.com/UNH-MECC"
+                      target="_blank"
                       label="GitHub: Code & competition repositories"
                       padding={4}
                     >
@@ -338,6 +472,7 @@ export function SiteShell({
                     </ClickableCard>
                     <ClickableCard
                       href="https://www.instagram.com/unhmecc"
+                      target="_blank"
                       label="Instagram: Team updates & competition photos"
                       padding={4}
                     >
@@ -357,30 +492,189 @@ export function SiteShell({
             </VStack>
           </VStack>
         </Section>
+        <Section
+          ref={mobileDrawerRef}
+          id="mecc-mobile-drawer"
+          role="dialog"
+          aria-modal={isMobileMenuOpen || undefined}
+          aria-label="Mobile navigation"
+          aria-hidden={!isMobileMenuOpen || undefined}
+          inert={!isMobileMenuOpen}
+          variant="transparent"
+          padding={0}
+          className="mecc-mobile-drawer"
+          data-open={isMobileMenuOpen ? 'true' : 'false'}
+        >
+          <VStack
+            gap={3}
+            padding={4}
+            className="mecc-mobile-drawer-body"
+            as="nav"
+            aria-label="Mobile navigation links"
+          >
+            <ClickableCard
+              href="/"
+              label="Overview"
+              padding={3}
+              className="mecc-mobile-nav-row"
+              onClick={closeMobileMenu}
+            >
+              <HStack gap={2} hAlign="between" vAlign="center">
+                <Text type="label" color={!isArchive && !isContact ? 'accent' : 'primary'}>
+                  Overview
+                </Text>
+                <Icon icon="chevronRight" size="sm" color="secondary" />
+              </HStack>
+            </ClickableCard>
+
+            <Card padding={3} className="mecc-mobile-nav-accordion">
+              <Collapsible
+                trigger={
+                  <Text type="label" color={isArchive ? 'accent' : 'primary'}>
+                    Archive
+                  </Text>
+                }
+                isOpen={isMobileArchiveOpen}
+                onOpenChange={setIsMobileArchiveOpen}
+              >
+                <VStack gap={2} paddingBlockStart={3}>
+                  <ClickableCard
+                    href="/archive"
+                    label="Archive Explorer"
+                    padding={3}
+                    onClick={closeMobileMenu}
+                  >
+                    <HStack gap={2} hAlign="between" vAlign="center">
+                      <VStack gap={0.5}>
+                        <Text type="label">Archive Explorer</Text>
+                        <Text type="supporting" color="secondary">
+                          Browse all competition years, rosters, and media
+                        </Text>
+                      </VStack>
+                      <Icon icon="chevronRight" size="sm" color="secondary" />
+                    </HStack>
+                  </ClickableCard>
+                  {archiveYears.map((entry) => (
+                    <ClickableCard
+                      key={entry.year}
+                      href={`/archive/${entry.year}`}
+                      label={`Open ${entry.year}: ${entry.projectTitle}`}
+                      padding={3}
+                      onClick={closeMobileMenu}
+                    >
+                      <HStack gap={3} vAlign="center">
+                        <Icon icon="calendar" size="sm" color="secondary" />
+                        <VStack gap={0.5}>
+                          <Text type="label">{entry.year}</Text>
+                          <Text type="supporting" color="secondary">
+                            {entry.projectTitle}
+                          </Text>
+                        </VStack>
+                      </HStack>
+                    </ClickableCard>
+                  ))}
+                </VStack>
+              </Collapsible>
+            </Card>
+
+            <Card padding={3} className="mecc-mobile-nav-accordion">
+              <Collapsible
+                trigger={<Text type="label">Social</Text>}
+                isOpen={isMobileSocialOpen}
+                onOpenChange={setIsMobileSocialOpen}
+              >
+                <VStack gap={2} paddingBlockStart={3}>
+                  <ClickableCard
+                    href="https://github.com/UNH-MECC"
+                    target="_blank"
+                    label="GitHub: Code & competition repositories"
+                    padding={3}
+                    onClick={closeMobileMenu}
+                  >
+                    <HStack gap={3} vAlign="center">
+                      <Icon icon="social:github" size="sm" color="secondary" />
+                      <VStack gap={0.5}>
+                        <Text type="label">GitHub</Text>
+                        <Text type="supporting" color="secondary">
+                          Code &amp; competition repositories
+                        </Text>
+                      </VStack>
+                    </HStack>
+                  </ClickableCard>
+                  <ClickableCard
+                    href="https://www.instagram.com/unhmecc"
+                    target="_blank"
+                    label="Instagram: Team updates & competition photos"
+                    padding={3}
+                    onClick={closeMobileMenu}
+                  >
+                    <HStack gap={3} vAlign="center">
+                      <Icon icon="social:instagram" size="sm" color="secondary" />
+                      <VStack gap={0.5}>
+                        <Text type="label">Instagram</Text>
+                        <Text type="supporting" color="secondary">
+                          Team updates &amp; competition photos
+                        </Text>
+                      </VStack>
+                    </HStack>
+                  </ClickableCard>
+                </VStack>
+              </Collapsible>
+            </Card>
+
+            <Button
+              label="Contact"
+              variant="primary"
+              size="lg"
+              width="100%"
+              href="/contact"
+              onClick={closeMobileMenu}
+            />
+          </VStack>
+        </Section>
         <VStack gap={0} minHeight="100vh" vAlign="between">
           <StackItem size="fill" as={HStack} className="mecc-main-frame">
-            <Center axis="horizontal" paddingInline={6} width="100%">
+            <GridSpotlight />
+            <Center
+              axis="horizontal"
+              paddingInline={6}
+              width="100%"
+              className="mecc-shell-center"
+            >
               <Section
                 variant="transparent"
                 maxWidth={1040}
                 width="100%"
                 height="100%"
                 padding={0}
+                className="mecc-shell-main"
               >
                 {children}
               </Section>
             </Center>
           </StackItem>
           <Section variant="transparent" padding={0} dividers={['top']}>
-            <Center axis="horizontal" paddingInline={6} width="100%">
+            <Center
+              axis="horizontal"
+              paddingInline={6}
+              width="100%"
+              className="mecc-shell-center"
+            >
               <Section
                 variant="transparent"
                 maxWidth={1040}
                 width="100%"
                 padding={6}
                 dividers={['start', 'end']}
+                className="mecc-footer-section"
               >
-                <HStack as="footer" gap={4} hAlign="between" vAlign="center">
+                <HStack
+                  as="footer"
+                  gap={4}
+                  hAlign="between"
+                  vAlign="center"
+                  className="mecc-footer-row"
+                >
                   <Text type="supporting" color="secondary">
                     © 2026 Miles Zelasko
                   </Text>
