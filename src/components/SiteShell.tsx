@@ -43,6 +43,15 @@ type MegaMenuKind = 'archive' | 'social';
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
+function applyDocumentTheme(mode: 'light' | 'dark') {
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.style.colorScheme = mode;
+  document.querySelectorAll<HTMLElement>('[data-astryx-theme]').forEach((el) => {
+    el.setAttribute('data-theme', mode);
+    el.style.colorScheme = mode;
+  });
+}
+
 export function SiteShell({
   activePath,
   archiveYears = [],
@@ -51,7 +60,15 @@ export function SiteShell({
   const [activeMenu, setActiveMenu] = useState<MegaMenuKind | null>(null);
   const [renderedMenu, setRenderedMenu] = useState<MegaMenuKind>('archive');
   const [isSocialPinned, setIsSocialPinned] = useState(false);
-  const [colorMode, setColorMode] = useState<'light' | 'dark'>('dark');
+  const [colorMode, setColorMode] = useState<'light' | 'dark'>(() => {
+    if (typeof document !== 'undefined') {
+      const attr = document.documentElement.dataset.theme;
+      if (attr === 'light' || attr === 'dark') {
+        return attr;
+      }
+    }
+    return 'dark';
+  });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileArchiveOpen, setIsMobileArchiveOpen] = useState(false);
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
@@ -72,8 +89,7 @@ export function SiteShell({
           ? 'dark'
           : 'light';
     setColorMode(resolved);
-    document.documentElement.dataset.theme = resolved;
-    document.documentElement.style.colorScheme = resolved;
+    applyDocumentTheme(resolved);
 
     const handleChange = (event: MediaQueryListEvent) => {
       const stored = window.localStorage.getItem('mecc-theme');
@@ -82,8 +98,7 @@ export function SiteShell({
       }
       const next: 'light' | 'dark' = event.matches ? 'dark' : 'light';
       setColorMode(next);
-      document.documentElement.dataset.theme = next;
-      document.documentElement.style.colorScheme = next;
+      applyDocumentTheme(next);
     };
 
     mediaQuery.addEventListener('change', handleChange);
@@ -96,8 +111,7 @@ export function SiteShell({
     setColorMode((prev) => {
       const next: 'light' | 'dark' = prev === 'dark' ? 'light' : 'dark';
       window.localStorage.setItem('mecc-theme', next);
-      document.documentElement.dataset.theme = next;
-      document.documentElement.style.colorScheme = next;
+      applyDocumentTheme(next);
       return next;
     });
   }, []);
