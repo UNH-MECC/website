@@ -8,7 +8,14 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@astryxdesign/cli": "^0.7.26",
+    "@astryxdesign/core": "^0.7.26",
+    "@astryxdesign/theme-neutral": "^0.7.26",
+    "@stylexjs/stylex": "^0.19.2",
     "astro": "^7.3.8",
-    "geist": "^1.9.0"
+    "geist": "^1.9.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
