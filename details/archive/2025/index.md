@@ -1,6 +1,6 @@
 ---
 year: "2025"
-projectTitle: ""
+projectTitle: "WECSense"
 projectDescription: ""
 coverImage: ""
 images: []
