@@ -465,14 +465,30 @@ const archiveYears = (await getCollection('archive'))
       }
       :global([popover] > div:has(> button[aria-label="Scroll left"])),
       :global([popover] > div:has(> button[aria-label="Scroll right"])) {
-        background-color: rgba(22, 22, 24, 0.62) !important;
-        backdrop-filter: blur(8px);
+        background-color: rgba(22, 22, 24, 0.78) !important;
         border-radius: 999px;
-        transition: background-color 150ms ease;
+        transition: transform 90ms ease;
       }
-      :global([popover] > div:has(> button[aria-label="Scroll left"]):hover),
-      :global([popover] > div:has(> button[aria-label="Scroll right"]):hover) {
-        background-color: rgba(22, 22, 24, 0.85) !important;
+      :global([popover] > div:has(> button[aria-label="Scroll left"]:active)),
+      :global([popover] > div:has(> button[aria-label="Scroll right"]:active)) {
+        transform: scale(0.92);
+      }
+      :global(button[aria-label="Scroll left"]),
+      :global(button[aria-label="Scroll right"]),
+      :global(button[aria-label="Scroll left"]:hover),
+      :global(button[aria-label="Scroll right"]:hover),
+      :global(button[aria-label="Scroll left"]:active),
+      :global(button[aria-label="Scroll right"]:active),
+      :global(button[aria-label="Scroll left"]::before),
+      :global(button[aria-label="Scroll right"]::before),
+      :global(button[aria-label="Scroll left"]::after),
+      :global(button[aria-label="Scroll right"]::after),
+      :global(button[aria-label="Scroll left"] > span),
+      :global(button[aria-label="Scroll right"] > span) {
+        background-color: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        filter: none !important;
       }
       :global(button[aria-label="Scroll left"]),
       :global(button[aria-label="Scroll right"]) {

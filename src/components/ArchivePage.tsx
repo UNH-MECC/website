@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type SVGProps } from 'react';
 // Ensure Vite pre-bundles react-dom/client in dev mode so Astro's React island hydrator receives ESM exports.
 import 'react-dom/client';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
@@ -83,6 +83,29 @@ type ExplorerNode =
       imageSrc: string;
       fileName: string;
     };
+
+function InfoOutlineIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="1em"
+      height="1em"
+      aria-hidden="true"
+      {...props}
+      style={{ display: 'block', ...style }}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </svg>
+  );
+}
 
 function getFileNameFromPath(src: string, index: number): string {
   const clean = src.split('?')[0]?.split('#')[0] ?? '';
@@ -410,13 +433,13 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                               {col.items.map((item) => {
                                 const isSelected = col.selectedId === item.id;
                                 const isFolder = item.type === 'folder';
-                                const iconName =
+                                const iconProp =
                                   item.kind === 'year'
                                     ? 'calendar'
                                     : isFolder
                                       ? 'viewColumns'
                                       : item.kind === 'overview'
-                                        ? 'info'
+                                        ? InfoOutlineIcon
                                         : 'copy';
                                 return (
                                   <ListItem
@@ -424,7 +447,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                     label={item.name}
                                     startContent={
                                       <Icon
-                                        icon={iconName}
+                                        icon={iconProp}
                                         color={isFolder ? 'accent' : 'secondary'}
                                         size="sm"
                                       />
@@ -638,14 +661,14 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                       value="overview"
                       label="Overview"
                       panelId={mobilePanelId}
-                      icon={<Icon icon="info" size="sm" />}
+                      icon={<Icon icon={InfoOutlineIcon} color="secondary" size="sm" />}
                     />
                     {memberNodes.length > 0 ? (
                       <Tab
                         value="team"
                         label="Team"
                         panelId={mobilePanelId}
-                        icon={<Icon icon="viewColumns" size="sm" />}
+                        icon={<Icon icon="viewColumns" color="secondary" size="sm" />}
                       />
                     ) : null}
                     {mediaNodes.length > 0 ? (
@@ -653,7 +676,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                         value="media"
                         label="Media"
                         panelId={mobilePanelId}
-                        icon={<Icon icon="copy" size="sm" />}
+                        icon={<Icon icon="copy" color="secondary" size="sm" />}
                       />
                     ) : null}
                   </TabList>

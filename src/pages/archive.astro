@@ -16,5 +16,5 @@ const projects = (await getCollection('archive'))
   }));
 ---
 <BaseLayout title="Project Archive — UNH MECC" description="Previous UNH Marine Energy Collegiate Competition projects.">
-  <ArchivePage client:idle projects={projects} />
+  <ArchivePage client:load projects={projects} />
 </BaseLayout>
