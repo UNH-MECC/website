@@ -1,6 +1,7 @@
 ﻿---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArchiveDetailPage } from '../../components/ArchiveDetailPage';
 
 export async function getStaticPaths() {
   const projects = await getCollection('archive');
@@ -11,36 +12,19 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const hasBody = Boolean(project.body?.trim());
 const coverImage = project.data.images[0] || project.data.coverImage;
+const projectData = {
+  year: project.data.year,
+  projectTitle: project.data.projectTitle,
+  projectDescription: project.data.projectDescription,
+  coverImage,
+  images: project.data.images,
+  members: project.data.members,
+};
 ---
-<BaseLayout title={`${project.data.projectTitle} — UNH MECC`} description={project.data.projectDescription}>
-  <main id="main">
-    <section class="archive-hero frame">
-      <h1>{project.data.projectTitle || `Project ${project.data.year}`}</h1>
-      <p class="archive-year-label">{project.data.year}</p>
-    </section>
-    <section class="archive-detail frame">
-      {coverImage && <img class="archive-cover" src={coverImage} alt={`${project.data.projectTitle || `UNH MECC ${project.data.year}`} project`} loading="lazy" decoding="async" />}
-      {project.data.projectDescription && <p>{project.data.projectDescription}</p>}
-      {!project.data.projectDescription && project.data.members.length === 0 && <p class="archive-empty">Project details coming soon.</p>}
-      {project.data.members.length > 0 && (
-        <div class="team-grid archive-team-grid">
-          {project.data.members.map((member) => (
-            <article class="member-card">
-              <div class="member-photo">
-                {member.photo ? <img src={member.photo} alt={`Photo of ${member.name}`} loading="lazy" decoding="async" /> : null}
-              </div>
-              <div class="member-info">
-                <h2>{member.name}</h2>
-                <p class="member-role">{member.title}</p>
-                <p class="member-description" aria-hidden={member.description?.trim() ? undefined : 'true'}>{member.description?.trim() || ''}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-      <Content />
-    </section>
-  </main>
+<BaseLayout title={`${project.data.projectTitle || `Project ${project.data.year}`} — UNH MECC`} description={project.data.projectDescription}>
+  <ArchiveDetailPage client:load project={projectData}>
+    {hasBody ? <Content /> : null}
+  </ArchiveDetailPage>
 </BaseLayout>
-

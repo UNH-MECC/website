@@ -1,50 +1,12 @@
 ﻿---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { HomePage } from '../components/HomePage';
 
 const teamEntry = (await getCollection('team'))[0];
 if (!teamEntry) throw new Error('Missing current team roster in details/MEMBERS.md');
 const members = teamEntry.data.members;
 ---
 <BaseLayout title="UNH MECC" description="UNH's Marine Energy Collegiate Competition team.">
-  <main id="main">
-    <section class="hero compact-page-hero frame" aria-labelledby="page-title">
-      <h1 id="page-title">2027 UNH MECC</h1>
-    </section>
-
-    <section class="project-section frame" aria-labelledby="project-title">
-      <div class="project-grid">
-        <h2 id="project-title">[Project title]</h2>
-        <div class="project-copy">
-          <p>[Add project description]</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="team-section frame" aria-labelledby="team-title">
-      <h2 class="visually-hidden" id="team-title">Team</h2>
-      <div class="team-grid">
-        {members.map((member) => (
-          <article class="member-card">
-            <div class="member-photo">
-              {member.photo ? <img src={member.photo} alt={`Photo of ${member.name}`} loading="lazy" decoding="async" /> : null}
-            </div>
-            <div class="member-info">
-              <h3>{member.name}</h3>
-              <p class="member-role">{member.title}</p>
-              <p class="member-description" aria-hidden={member.description?.trim() ? undefined : 'true'}>{member.description?.trim() || ''}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="sponsor-section frame" aria-labelledby="sponsor-title">
-      <h2 class="visually-hidden" id="sponsor-title">Sponsors</h2>
-      <div class="sponsor-placeholder">[Sponsor logos and media to be added]</div>
-    </section>
-  </main>
+  <HomePage client:load members={members} />
 </BaseLayout>
-
-
-

@@ -32,24 +32,17 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background-color: rgb(135 135 135); background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: #676767; }
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root),
-::view-transition-old(site-header), ::view-transition-new(site-header),
-::view-transition-old(site-footer), ::view-transition-new(site-footer) { animation: none; }
-::view-transition-group(site-header), ::view-transition-group(site-footer) { animation: none; }
-::view-transition-old(page-content) { animation: page-fade-out .17s ease-in both; }
-::view-transition-new(page-content) { animation: page-fade-in .2s cubic-bezier(.33, 1, .68, 1) .21s both; }
 @keyframes page-fade-out { to { opacity: 0; } }
 @keyframes page-fade-in { from { opacity: 0; } }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body { display: flex; min-height: 100vh; min-height: 100svh; margin: 0; flex-direction: column; background: var(--white); color: var(--blue); }
 body::before { --outer-gutter: 0px; position: fixed; z-index: 0; inset: 0; content: ""; pointer-events: none; background-image: radial-gradient(circle, rgba(160, 177, 197, .3) 1px, transparent 1.2px); background-size: 18px 18px; mask-image: linear-gradient(to right, #000 0, #000 var(--outer-gutter), transparent var(--outer-gutter), transparent calc(100% - var(--outer-gutter)), #000 calc(100% - var(--outer-gutter)), #000 100%); }
-main { position: relative; flex: 1; view-transition-name: page-content; }
+main { position: relative; flex: 1; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--blue-mid); outline-offset: 4px; }
 .skip-link { position: absolute; z-index: 5; top: -4rem; left: 1rem; padding: .8rem 1rem; background: var(--green); color: var(--blue); }
 .skip-link:focus { top: 1rem; }
-.site-header { position: relative; z-index: 1; background: var(--blue); color: var(--white); view-transition-name: site-header; }
+.site-header { position: relative; z-index: 1; background: var(--blue); color: var(--white); }
 .header-inner { position: relative; width: 100%; height: 82px; padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); margin: auto; display: flex; align-items: center; justify-content: space-between; }
 .header-inner::after { position: absolute; bottom: 0; left: 0; width: 100%; border-bottom: 1px solid rgba(255,255,255,.25); content: ""; }
 .brand-mark { display: inline-flex; height: 100%; width: auto; align-items: center; }
@@ -116,7 +109,7 @@ body { font-size: var(--type-paragraph); line-height: 1.6; }
 .archive-detail > p { color: var(--gray); font-size: var(--type-paragraph); line-height: 1.6; }
 .archive-cover { display: block; width: min(100%, 520px); aspect-ratio: 4 / 5; margin: 0 auto 2rem; object-fit: cover; }
 .archive-team-grid { margin-top: 3rem; }
-.site-footer { position: relative; z-index: 1; color: var(--white); background: var(--blue); view-transition-name: site-footer; }
+.site-footer { position: relative; z-index: 1; color: var(--white); background: var(--blue); }
 .footer-inner { width: 100%; min-height: 184px; margin: auto; padding: 21px 20px 14px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; align-items: center; gap: 24px; }
 .footer-brand { display: block; width: min(300px, 100%); align-self: center; }
 .footer-inner > address { margin: 0; color: var(--white); font-style: normal; font-size: 1rem; font-weight: 500; line-height: 1.75; text-align: center; }
@@ -158,7 +151,7 @@ body { font-size: var(--type-paragraph); line-height: 1.6; }
   .footer-social { grid-column: 1 / -1; align-items: center; }
 }
 @media (max-width: 380px) { .team-grid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } ::view-transition-old(page-content), ::view-transition-new(page-content) { animation: none; } .archive-orbit, .archive-orbit-card, .archive-card-image { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .archive-orbit, .archive-orbit-card, .archive-card-image { transition: none; } }
 .site-header :focus-visible { outline-color: var(--white); }
 
 

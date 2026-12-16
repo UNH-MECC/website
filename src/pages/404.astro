@@ -1,0 +1,48 @@
+---
+import { NotFoundPage } from '../components/NotFoundPage';
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 — UNH MECC</title>
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('mecc-theme');
+        } catch {
+          saved = null;
+        }
+        const resolved =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+      })();
+    </script>
+    <style>
+      @font-face {
+        font-family: 'Geist Sans';
+        src: url('/fonts/Geist-Variable.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      html, body {
+        margin: 0;
+        background-color: #1F1F22;
+      }
+      html[data-theme="light"], html[data-theme="light"] body {
+        background-color: #F4F4F0;
+      }
+    </style>
+  </head>
+  <body>
+    <NotFoundPage client:load />
+  </body>
+</html>
