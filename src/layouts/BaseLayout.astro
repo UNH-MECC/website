@@ -514,6 +514,10 @@ const archiveYears = (await getCollection('archive'))
           display: none !important;
         }
       }
+      :global(.astryx-clickable-card) {
+        -webkit-user-select: none;
+        user-select: none;
+      }
       :global(textarea) {
         resize: vertical;
         min-height: 112px;
