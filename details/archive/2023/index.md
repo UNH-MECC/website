@@ -1,6 +1,6 @@
 ---
 year: "2023"
-projectTitle: ""
+projectTitle: "Swellular"
 projectDescription: ""
 coverImage: ""
 images: []
