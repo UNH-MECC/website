@@ -1,0 +1,48 @@
+.archive-explorer-section .archive-mobile-explorer {
+  display: none;
+}
+
+.archive-mobile-year-pills {
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-block: var(--spacing-0-5);
+}
+
+.archive-mobile-year-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.archive-mobile-year-pills > * {
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .archive-explorer-section .archive-desktop-explorer {
+    display: none;
+  }
+
+  .archive-explorer-section .archive-mobile-explorer {
+    display: flex;
+  }
+
+  .archive-hero-section > div {
+    padding-inline: var(--spacing-4);
+    padding-block: var(--spacing-5);
+    --container-padding-inline-start: var(--spacing-4);
+    --container-padding-inline-end: var(--spacing-4);
+    --container-padding-block-start: var(--spacing-5);
+    --container-padding-block-end: var(--spacing-5);
+  }
+
+  .archive-explorer-section > div {
+    padding-inline: var(--spacing-3);
+    padding-block: var(--spacing-4);
+    --container-padding-inline-start: var(--spacing-3);
+    --container-padding-inline-end: var(--spacing-3);
+    --container-padding-block-start: var(--spacing-4);
+    --container-padding-block-end: var(--spacing-4);
+  }
+}

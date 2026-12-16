@@ -7,6 +7,11 @@ const memberSchema = z.object({
   photo: z.string().optional(),
   title: z.string(),
   description: z.string().optional(),
+  bio: z.string().optional(),
+  major: z.string().optional(),
+  graduationYear: z.union([z.string(), z.number()]).transform(String).optional(),
+  linkedin: z.string().optional(),
+  github: z.string().optional(),
 });
 
 const team = defineCollection({

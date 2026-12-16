@@ -164,7 +164,12 @@ export function ContactPage() {
 
   return (
     <VStack gap={0} height="100%">
-      <Section variant="transparent" padding={8} dividers={['start', 'end', 'bottom']}>
+      <Section
+        variant="transparent"
+        padding={8}
+        dividers={['start', 'end', 'bottom']}
+        className="mecc-page-section"
+      >
         <VStack gap={3}>
           <Heading level={1} type="display-1" className="archive-serif-title">
             Contact Us
@@ -173,7 +178,13 @@ export function ContactPage() {
       </Section>
 
       <StackItem size="fill">
-        <Section variant="transparent" padding={8} dividers={['start', 'end']} height="100%">
+        <Section
+          variant="transparent"
+          padding={8}
+          dividers={['start', 'end']}
+          height="100%"
+          className="mecc-page-section"
+        >
           <VStack gap={5}>
             {feedback && (
               <Banner
@@ -195,9 +206,9 @@ export function ContactPage() {
               />
             )}
 
-            <Card padding={6}>
+            <Card padding={6} className="mecc-contact-card">
               <VStack gap={4}>
-                <Grid columns={{ minWidth: 260 }} gap={4}>
+                <Grid columns={{ minWidth: 260 }} gap={4} className="mecc-contact-grid">
                   <TextInput
                     label="Full Name"
                     placeholder="Full Name"
@@ -225,7 +236,7 @@ export function ContactPage() {
                   />
                 </Grid>
 
-                <Grid columns={{ minWidth: 260 }} gap={4}>
+                <Grid columns={{ minWidth: 260 }} gap={4} className="mecc-contact-grid">
                   <TextInput
                     label="Company / Organization"
                     placeholder="Company or organization"
@@ -247,7 +258,7 @@ export function ContactPage() {
               </VStack>
             </Card>
 
-            <Card padding={6}>
+            <Card padding={6} className="mecc-contact-card">
               <VStack gap={4}>
                 <Selector
                   label="Inquiry Type"
@@ -276,8 +287,9 @@ export function ContactPage() {
                   status={errors.message ? { type: 'error' } : undefined}
                 />
 
-                <HStack gap={3} vAlign="center">
+                <HStack gap={3} vAlign="center" className="mecc-contact-actions">
                   <Button
+                    className="mecc-contact-submit"
                     label="Send Message"
                     variant="primary"
                     size="lg"

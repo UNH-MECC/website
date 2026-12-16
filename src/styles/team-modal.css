@@ -1,0 +1,95 @@
+dialog.astryx-dialog.mecc-team-dialog {
+  background-color: var(--mega-outer-bg) !important;
+  padding: var(--spacing-1-5) !important;
+  border: 1px solid var(--mega-outer-border) !important;
+  border-radius: var(--radius-container) !important;
+  box-shadow: var(--shadow-med) !important;
+  overflow: hidden;
+}
+
+dialog.astryx-dialog.mecc-team-dialog::backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+dialog.astryx-dialog.mecc-team-dialog > div {
+  max-height: 100% !important;
+}
+
+.mecc-team-modal-inner {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  background-color: var(--mega-inner-bg);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-container) - var(--spacing-1));
+  overflow: hidden;
+}
+
+dialog.astryx-dialog.mecc-team-dialog:focus,
+dialog.astryx-dialog.mecc-team-dialog:focus-visible,
+.mecc-team-modal-inner:focus,
+.mecc-team-modal-inner:focus-visible {
+  outline: none !important;
+}
+
+.mecc-team-modal-close {
+  position: absolute;
+  top: var(--spacing-3);
+  inset-inline-end: var(--spacing-3);
+  z-index: 2;
+}
+
+.mecc-team-modal-grid {
+  --x-gridTemplateColumns: 200px minmax(0, 1fr) !important;
+  grid-template-columns: 200px minmax(0, 1fr) !important;
+}
+
+.mecc-team-modal-photo {
+  border-radius: var(--radius-element);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.mecc-team-modal-right {
+  align-self: stretch;
+  padding-inline-end: var(--spacing-8);
+  padding-block-start: var(--spacing-0-5);
+}
+
+@media (max-width: 767px) {
+  .mecc-team-grid {
+    --x-gridTemplateColumns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: var(--spacing-3) !important;
+  }
+
+  .mecc-team-modal-grid {
+    --x-gridTemplateColumns: minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: var(--spacing-4) !important;
+  }
+
+  .mecc-team-modal-left {
+    padding-inline-end: var(--spacing-8);
+  }
+
+  .mecc-team-modal-photo {
+    max-width: 160px;
+  }
+
+  .mecc-team-modal-right {
+    height: auto !important;
+    justify-content: flex-start !important;
+    padding-inline-end: 0;
+    padding-block-start: 0;
+  }
+}
+
+@media (max-width: 399px) {
+  .mecc-team-grid {
+    --x-gridTemplateColumns: minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

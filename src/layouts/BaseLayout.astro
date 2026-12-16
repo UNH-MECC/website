@@ -68,7 +68,7 @@ const archiveYears = (await getCollection('archive'))
         --mega-inner-bg: #1F1F22;
         --mega-hover-bg: rgba(255, 255, 255, 0.04);
         --gutter-grid: rgba(255, 255, 255, 0.026);
-        --gutter-grid-spot: rgba(255, 255, 255, 0.22);
+        --gutter-grid-spot: rgba(255, 255, 255, 0.11);
         --scrollbar-thumb: rgb(115 115 115);
         --scrollbar-thumb-hover: rgb(155 155 155);
       }
@@ -80,7 +80,7 @@ const archiveYears = (await getCollection('archive'))
         --mega-inner-bg: #F4F4F0;
         --mega-hover-bg: rgba(0, 0, 0, 0.04);
         --gutter-grid: rgba(0, 0, 0, 0.032);
-        --gutter-grid-spot: rgba(0, 0, 0, 0.22);
+        --gutter-grid-spot: rgba(0, 0, 0, 0.11);
         --scrollbar-thumb: rgb(160 160 160);
         --scrollbar-thumb-hover: rgb(115 115 115);
       }
@@ -108,9 +108,17 @@ const archiveYears = (await getCollection('archive'))
         background-color: var(--page-bg);
         scroll-behavior: smooth;
         scrollbar-gutter: stable;
+        overflow-x: clip;
       }
       body {
         background-color: var(--page-bg);
+        overflow-x: clip;
+      }
+      :global(.mecc-main-frame),
+      :global(.mecc-shell-center),
+      :global(.mecc-shell-main),
+      :global(.mecc-shell-main > .astryx-section) {
+        min-width: 0;
       }
       :global(.astryx-app-shell-header) {
         position: static !important;
@@ -136,8 +144,97 @@ const archiveYears = (await getCollection('archive'))
       :global(.astryx-app-shell-header .astryx-top-nav-heading span) {
         font-size: inherit;
       }
-      @media (max-width: 768px) {
+      :global(.mecc-hamburger-svg) {
+        display: block;
+      }
+      :global(.mecc-hamburger-line) {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          transform 200ms cubic-bezier(0.2, 0, 0, 1),
+          opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      :global(.mecc-hamburger-svg[data-open="true"] .mecc-hamburger-line-top) {
+        transform: translateY(6px) rotate(45deg);
+      }
+      :global(.mecc-hamburger-svg[data-open="true"] .mecc-hamburger-line-middle) {
+        opacity: 0;
+        transform: scaleX(0);
+      }
+      :global(.mecc-hamburger-svg[data-open="true"] .mecc-hamburger-line-bottom) {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+      :global(.mecc-mobile-drawer) {
+        position: fixed;
+        top: var(--mobile-drawer-top, 57px);
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        background-color: var(--page-bg);
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+          transform 220ms cubic-bezier(0.2, 0, 0, 1),
+          visibility 0s linear 220ms;
+      }
+      :global(.mecc-mobile-drawer[data-open="true"]) {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+        visibility: visible;
+        transition:
+          opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+          transform 220ms cubic-bezier(0.2, 0, 0, 1),
+          visibility 0s;
+      }
+      :global(.mecc-mobile-drawer > .astryx-section) {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      :global(.mecc-mobile-drawer-body) {
+        flex: 1 1 auto;
+      }
+      :global(.mecc-mobile-nav-row),
+      :global(.mecc-mobile-nav-accordion) {
+        background-color: transparent !important;
+        border: 1px solid var(--color-border);
+      }
+      :global(.mecc-mobile-nav-row:hover),
+      :global(.mecc-mobile-nav-accordion .astryx-clickable-card:hover) {
+        background-color: var(--mega-hover-bg) !important;
+      }
+      :global(.mecc-mobile-nav-accordion .astryx-clickable-card) {
+        background-color: transparent !important;
+        border: 1px solid var(--color-border);
+      }
+      @media (min-width: 768px) {
+        :global(.mecc-mobile-menu-trigger),
+        :global(.mecc-mobile-drawer) {
+          display: none !important;
+        }
+      }
+      @media (max-width: 767px) {
+        html {
+          scrollbar-gutter: auto;
+        }
+        :global(.astryx-app-shell-header) {
+          position: relative !important;
+          z-index: 60;
+          background-color: var(--page-bg);
+        }
         :global(.astryx-app-shell-header .astryx-top-nav) {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
           padding-block: var(--spacing-3);
           padding-inline: var(--spacing-3);
         }
@@ -145,9 +242,50 @@ const archiveYears = (await getCollection('archive'))
           position: static;
           font-size: 1rem;
         }
-      }
-      :global(.mecc-grid-trail) {
-        display: none;
+        :global(.astryx-app-shell-header .astryx-top-nav > div:nth-child(2)),
+        :global(.mecc-desktop-contact),
+        :global(.mecc-mega-anchor) {
+          display: none !important;
+        }
+        :global(.mecc-mobile-menu-trigger) {
+          display: inline-flex;
+        }
+        :global(.mecc-shell-center) {
+          padding-inline: 0 !important;
+        }
+        :global(.mecc-shell-main .astryx-section),
+        :global(.mecc-footer-section > .astryx-section) {
+          border-inline-start-width: 0 !important;
+          border-inline-end-width: 0 !important;
+        }
+        :global(.mecc-shell-main > .astryx-section > * > * > .astryx-section),
+        :global(.mecc-shell-main > .astryx-section > * > * > * > .astryx-section),
+        :global(.mecc-page-section > .astryx-section),
+        :global(.mecc-footer-section > .astryx-section) {
+          padding: var(--spacing-4) !important;
+          --container-padding-inline-start: var(--spacing-4);
+          --container-padding-inline-end: var(--spacing-4);
+        }
+        :global(.mecc-footer-row) {
+          flex-wrap: wrap;
+          gap: var(--spacing-2);
+        }
+        :global(.archive-serif-title) {
+          font-size: clamp(var(--font-size-2xl), 7vw, var(--font-size-4xl));
+          line-height: 1.15;
+          overflow-wrap: break-word;
+        }
+        :global(.mecc-contact-card) {
+          padding: var(--spacing-4) !important;
+        }
+        :global(.mecc-contact-grid) {
+          --x-gridTemplateColumns: 1fr !important;
+          grid-template-columns: 1fr !important;
+        }
+        :global(.mecc-contact-actions),
+        :global(.mecc-contact-submit) {
+          width: 100%;
+        }
       }
       @media (min-width: 1120px) {
         :global(.mecc-main-frame) {
@@ -185,51 +323,6 @@ const archiveYears = (await getCollection('archive'))
           background-repeat: repeat;
           -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
           mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
-        }
-        :global(.mecc-grid-trail) {
-          display: block;
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          pointer-events: none;
-          z-index: 0;
-          opacity: var(--trail-opacity, 0);
-          transition: opacity 220ms ease;
-          background-image:
-            linear-gradient(to right, var(--gutter-grid-spot) 1px, transparent 1px),
-            linear-gradient(to bottom, var(--gutter-grid-spot) 1px, transparent 1px);
-          background-size: 28px 28px;
-          background-repeat: repeat;
-        }
-        :global(.mecc-grid-trail-left) {
-          left: 0;
-          right: calc(50% + 520px);
-          background-position: right top;
-          -webkit-mask-image:
-            radial-gradient(190px circle at var(--lx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, 0.95) 0%, transparent 72%),
-            radial-gradient(145px circle at var(--lx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, 0.6) 0%, transparent 72%),
-            radial-gradient(105px circle at var(--lx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, 0.32) 0%, transparent 72%);
-          -webkit-mask-composite: source-over;
-          mask-image:
-            radial-gradient(190px circle at var(--lx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, 0.95) 0%, transparent 72%),
-            radial-gradient(145px circle at var(--lx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, 0.6) 0%, transparent 72%),
-            radial-gradient(105px circle at var(--lx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, 0.32) 0%, transparent 72%);
-          mask-composite: add;
-        }
-        :global(.mecc-grid-trail-right) {
-          left: calc(50% + 520px);
-          right: 0;
-          background-position: left top;
-          -webkit-mask-image:
-            radial-gradient(190px circle at var(--rx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, 0.95) 0%, transparent 72%),
-            radial-gradient(145px circle at var(--rx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, 0.6) 0%, transparent 72%),
-            radial-gradient(105px circle at var(--rx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, 0.32) 0%, transparent 72%);
-          -webkit-mask-composite: source-over;
-          mask-image:
-            radial-gradient(190px circle at var(--rx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, 0.95) 0%, transparent 72%),
-            radial-gradient(145px circle at var(--rx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, 0.6) 0%, transparent 72%),
-            radial-gradient(105px circle at var(--rx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, 0.32) 0%, transparent 72%);
-          mask-composite: add;
         }
       }
       @media (min-width: 1440px) {
@@ -315,8 +408,11 @@ const archiveYears = (await getCollection('archive'))
       @media (prefers-reduced-motion: reduce) {
         :global(.astryx-app-shell-header .astryx-top-nav-item .astryx-icon),
         :global(.mecc-mega-anchor),
-        :global(.mecc-mega-inner) {
+        :global(.mecc-mega-inner),
+        :global(.mecc-mobile-drawer),
+        :global(.mecc-hamburger-line) {
           transition-duration: 0ms;
+          transition-delay: 0ms;
         }
       }
       :global(.archive-serif-title) {
@@ -407,12 +503,14 @@ const archiveYears = (await getCollection('archive'))
           height: 16px !important;
         }
       }
-      @media (hover: none) {
+      @media (max-width: 767px), (hover: none) and (pointer: coarse) {
         :global(.astryx-carousel [popover]:has(button[aria-label="Scroll left"])),
         :global(.astryx-carousel [popover]:has(button[aria-label="Scroll right"])),
         :global([popover]:has(button[aria-label="Scroll left"])),
-        :global([popover]:has(button[aria-label="Scroll right"])) {
-          opacity: 0.78;
+        :global([popover]:has(button[aria-label="Scroll right"])),
+        :global(button[aria-label="Scroll left"]),
+        :global(button[aria-label="Scroll right"]) {
+          display: none !important;
         }
       }
       :global(textarea) {
@@ -431,143 +529,5 @@ const archiveYears = (await getCollection('archive'))
     >
       <slot />
     </SiteShell>
-    <script>
-      (function () {
-        const win = window as Window & { __meccGutterSpotAbort?: AbortController };
-
-        function setupGutterSpotlight() {
-          if (win.__meccGutterSpotAbort) {
-            win.__meccGutterSpotAbort.abort();
-          }
-
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-          const frame = document.querySelector<HTMLElement>('.mecc-main-frame');
-
-          if (reducedMotion || coarsePointer || !frame) {
-            if (frame) {
-              frame.style.setProperty('--trail-opacity', '0');
-            }
-            return;
-          }
-
-          const ensureTrailLayer = (cls: string) => {
-            let el = frame.querySelector<HTMLElement>(`.${cls}`);
-            if (!el) {
-              el = document.createElement('div');
-              el.className = `mecc-grid-trail ${cls}`;
-              el.setAttribute('aria-hidden', 'true');
-              frame.appendChild(el);
-            }
-            return el;
-          };
-
-          ensureTrailLayer('mecc-grid-trail-left');
-          ensureTrailLayer('mecc-grid-trail-right');
-
-          const controller = new AbortController();
-          win.__meccGutterSpotAbort = controller;
-
-          let rafId = 0;
-          let targetX = -999;
-          let targetY = -999;
-          let hasInitialized = false;
-          let active = false;
-
-          const p0 = { x: -999, y: -999 };
-          const p1 = { x: -999, y: -999 };
-          const p2 = { x: -999, y: -999 };
-
-          const applyPointVars = (index: 0 | 1 | 2, pt: { x: number; y: number }, rectTop: number, rightStart: number) => {
-            frame.style.setProperty(`--lx${index}`, `${pt.x}px`);
-            frame.style.setProperty(`--rx${index}`, `${pt.x - rightStart}px`);
-            frame.style.setProperty(`--ty${index}`, `${pt.y - rectTop}px`);
-          };
-
-          const tick = () => {
-            rafId = 0;
-            if (!active || !frame.isConnected) return;
-
-            p0.x += (targetX - p0.x) * 0.36;
-            p0.y += (targetY - p0.y) * 0.36;
-            p1.x += (p0.x - p1.x) * 0.17;
-            p1.y += (p0.y - p1.y) * 0.17;
-            p2.x += (p1.x - p2.x) * 0.085;
-            p2.y += (p1.y - p2.y) * 0.085;
-
-            const rect = frame.getBoundingClientRect();
-            const rightStart = window.innerWidth / 2 + 520;
-
-            applyPointVars(0, p0, rect.top, rightStart);
-            applyPointVars(1, p1, rect.top, rightStart);
-            applyPointVars(2, p2, rect.top, rightStart);
-
-            const settled =
-              Math.abs(targetX - p0.x) < 0.5 &&
-              Math.abs(targetY - p0.y) < 0.5 &&
-              Math.abs(targetX - p1.x) < 0.5 &&
-              Math.abs(targetY - p1.y) < 0.5 &&
-              Math.abs(targetX - p2.x) < 0.5 &&
-              Math.abs(targetY - p2.y) < 0.5;
-
-            if (!settled) {
-              rafId = window.requestAnimationFrame(tick);
-            }
-          };
-
-          controller.signal.addEventListener('abort', () => {
-            active = false;
-            if (rafId) {
-              window.cancelAnimationFrame(rafId);
-              rafId = 0;
-            }
-          });
-
-          window.addEventListener(
-            'pointermove',
-            (event: PointerEvent) => {
-              if (event.pointerType === 'touch') return;
-              targetX = event.clientX;
-              targetY = event.clientY;
-              if (!hasInitialized) {
-                p0.x = targetX;
-                p0.y = targetY;
-                p1.x = targetX;
-                p1.y = targetY;
-                p2.x = targetX;
-                p2.y = targetY;
-                hasInitialized = true;
-              }
-              active = true;
-              frame.style.setProperty('--trail-opacity', '1');
-              if (!rafId) {
-                rafId = window.requestAnimationFrame(tick);
-              }
-            },
-            { passive: true, signal: controller.signal }
-          );
-
-          document.documentElement.addEventListener(
-            'pointerleave',
-            () => {
-              active = false;
-              hasInitialized = false;
-              if (rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-              }
-              frame.style.setProperty('--trail-opacity', '0');
-            },
-            { passive: true, signal: controller.signal }
-          );
-        }
-
-        if (!(window as Window & { __meccGutterSpotListener?: boolean }).__meccGutterSpotListener) {
-          (window as Window & { __meccGutterSpotListener?: boolean }).__meccGutterSpotListener = true;
-          document.addEventListener('astro:page-load', setupGutterSpotlight);
-        }
-        setupGutterSpotlight();
-      })();
-    </script>
   </body>
 </html>
