@@ -58,6 +58,32 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
   padding-block-start: var(--spacing-0-5);
 }
 
+.mecc-team-grid {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.mecc-team-grid > * {
+  height: 100%;
+  min-width: 0;
+}
+
+.mecc-team-card-stack,
+.mecc-team-card-text {
+  min-width: 0;
+  width: 100%;
+}
+
+.mecc-team-card-name,
+.mecc-team-card-role {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 767px) {
   .mecc-team-grid {
     --x-gridTemplateColumns: repeat(2, minmax(0, 1fr)) !important;
@@ -84,12 +110,5 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
     justify-content: flex-start !important;
     padding-inline-end: 0;
     padding-block-start: 0;
-  }
-}
-
-@media (max-width: 399px) {
-  .mecc-team-grid {
-    --x-gridTemplateColumns: minmax(0, 1fr) !important;
-    grid-template-columns: minmax(0, 1fr) !important;
   }
 }

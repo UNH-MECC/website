@@ -1,0 +1,11 @@
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/sponsors/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/placeholders/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/archive/*/media/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

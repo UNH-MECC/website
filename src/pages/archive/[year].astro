@@ -24,7 +24,7 @@ const projectData = {
 };
 ---
 <BaseLayout title={`${project.data.projectTitle || `Project ${project.data.year}`} — UNH MECC`} description={project.data.projectDescription}>
-  <ArchiveDetailPage client:load project={projectData}>
+  <ArchiveDetailPage client:idle project={projectData}>
     {hasBody ? <Content /> : null}
   </ArchiveDetailPage>
 </BaseLayout>

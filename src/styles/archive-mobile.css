@@ -29,12 +29,11 @@
   }
 
   .archive-hero-section > div {
-    padding-inline: var(--spacing-4);
-    padding-block: var(--spacing-5);
+    padding: var(--spacing-4) !important;
     --container-padding-inline-start: var(--spacing-4);
     --container-padding-inline-end: var(--spacing-4);
-    --container-padding-block-start: var(--spacing-5);
-    --container-padding-block-end: var(--spacing-5);
+    --container-padding-block-start: var(--spacing-4);
+    --container-padding-block-end: var(--spacing-4);
   }
 
   .archive-explorer-section > div {
