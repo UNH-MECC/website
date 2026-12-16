@@ -1,3 +1,7 @@
+.archive-desktop-explorer {
+  --_section-padding-propagated: var(--spacing-2);
+}
+
 .archive-explorer-section .archive-mobile-explorer {
   display: none;
 }
@@ -26,6 +30,10 @@
 
   .archive-explorer-section .archive-mobile-explorer {
     display: flex;
+  }
+
+  .archive-mobile-explorer .astryx-tab {
+    align-items: center;
   }
 
   .archive-hero-section > div {
