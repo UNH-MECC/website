@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Card } from '@astryxdesign/core/Card';
@@ -11,7 +11,11 @@ import { useSnapPaging } from '@astryxdesign/core/SnapPaging';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { TeamMemberModal } from './TeamMemberModal';
+import '../styles/team-modal.css';
+
+const TeamMemberModal = lazy(() =>
+  import('./TeamMemberModal').then((mod) => ({ default: mod.TeamMemberModal })),
+);
 
 export interface TeamMember {
   name: string;
@@ -47,6 +51,7 @@ export function HomePage({ members }: HomePageProps) {
   const [selectedMemberIndex, setSelectedMemberIndex] = useState<number | null>(
     null,
   );
+  const [hasOpenedModal, setHasOpenedModal] = useState(false);
   const selectedMember =
     selectedMemberIndex !== null ? members[selectedMemberIndex] ?? null : null;
   const canCycleMembers = members.length > 1;
@@ -87,6 +92,7 @@ export function HomePage({ members }: HomePageProps) {
                   src={src}
                   alt={`2027 UNH MECC project photo ${index + 1}`}
                   loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : undefined}
                   decoding="async"
                 />
               </AspectRatio>
@@ -116,15 +122,24 @@ export function HomePage({ members }: HomePageProps) {
             Team
           </Heading>
 
-          <Grid columns={{ minWidth: 220, max: 4 }} gap={5} className="mecc-team-grid">
+          <Grid
+            columns={{ minWidth: 220, max: 4 }}
+            gap={5}
+            align="stretch"
+            className="mecc-team-grid"
+          >
             {members.map((member, index) => (
               <ClickableCard
                 key={member.name}
                 label={`View profile for ${member.name}, ${member.title}`}
                 padding={4}
-                onClick={() => setSelectedMemberIndex(index)}
+                height="100%"
+                onClick={() => {
+                  setHasOpenedModal(true);
+                  setSelectedMemberIndex(index);
+                }}
               >
-                <VStack gap={3}>
+                <VStack gap={3} className="mecc-team-card-stack">
                   {member.photo ? (
                     <AspectRatio ratio={4 / 5} fit="cover">
                       <img
@@ -138,9 +153,21 @@ export function HomePage({ members }: HomePageProps) {
                     <Avatar name={member.name} size="lg" shape="rounded" />
                   )}
 
-                  <VStack gap={1}>
-                    <Heading level={3}>{member.name}</Heading>
-                    <Text type="supporting" color="secondary">
+                  <VStack gap={1} className="mecc-team-card-text">
+                    <Heading
+                      level={3}
+                      maxLines={1}
+                      className="mecc-team-card-name"
+                    >
+                      {member.name}
+                    </Heading>
+                    <Text
+                      type="supporting"
+                      color="secondary"
+                      display="block"
+                      maxLines={1}
+                      className="mecc-team-card-role"
+                    >
                       {member.title}
                     </Text>
                     {member.description?.trim() ? (
@@ -165,9 +192,16 @@ export function HomePage({ members }: HomePageProps) {
           className="mecc-page-section"
         >
           <VStack gap={5}>
-            <Heading level={2} id="sponsors">
-              Sponsors
-            </Heading>
+            <Text
+              id="sponsors"
+              as="p"
+              type="supporting"
+              color="secondary"
+              justify="center"
+              display="block"
+            >
+              We're grateful for the support of our sponsors:
+            </Text>
             <Grid columns={{ minWidth: 200, max: 3 }} gap={8} align="center">
               {SPONSORS.map((sponsor) => (
                 <AspectRatio key={sponsor.name} ratio={10 / 3} fit="contain">
@@ -183,28 +217,32 @@ export function HomePage({ members }: HomePageProps) {
           </VStack>
         </Section>
       </StackItem>
-      <TeamMemberModal
-        member={selectedMember}
-        onClose={() => setSelectedMemberIndex(null)}
-        onPrevious={
-          canCycleMembers
-            ? () =>
-                setSelectedMemberIndex((prev) =>
-                  prev !== null
-                    ? (prev - 1 + members.length) % members.length
-                    : null,
-                )
-            : undefined
-        }
-        onNext={
-          canCycleMembers
-            ? () =>
-                setSelectedMemberIndex((prev) =>
-                  prev !== null ? (prev + 1) % members.length : null,
-                )
-            : undefined
-        }
-      />
+      {hasOpenedModal ? (
+        <Suspense fallback={null}>
+          <TeamMemberModal
+            member={selectedMember}
+            onClose={() => setSelectedMemberIndex(null)}
+            onPrevious={
+              canCycleMembers
+                ? () =>
+                    setSelectedMemberIndex((prev) =>
+                      prev !== null
+                        ? (prev - 1 + members.length) % members.length
+                        : null,
+                    )
+                : undefined
+            }
+            onNext={
+              canCycleMembers
+                ? () =>
+                    setSelectedMemberIndex((prev) =>
+                      prev !== null ? (prev + 1) % members.length : null,
+                    )
+                : undefined
+            }
+          />
+        </Suspense>
+      ) : null}
     </VStack>
   );
 }

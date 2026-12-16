@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Card } from '@astryxdesign/core/Card';
@@ -12,7 +12,11 @@ import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { TeamMember } from './HomePage';
-import { TeamMemberModal } from './TeamMemberModal';
+import '../styles/team-modal.css';
+
+const TeamMemberModal = lazy(() =>
+  import('./TeamMemberModal').then((mod) => ({ default: mod.TeamMemberModal })),
+);
 
 export interface ArchiveDetailProject {
   year: string;
@@ -33,6 +37,7 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
   const [selectedMemberIndex, setSelectedMemberIndex] = useState<number | null>(
     null,
   );
+  const [hasOpenedModal, setHasOpenedModal] = useState(false);
   const selectedMember =
     selectedMemberIndex !== null
       ? project.members[selectedMemberIndex] ?? null
@@ -63,15 +68,24 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
       <VStack gap={5}>
         <Heading level={2}>Team</Heading>
 
-        <Grid columns={{ minWidth: 200, max: 4 }} gap={4} className="mecc-team-grid">
+        <Grid
+          columns={{ minWidth: 200, max: 4 }}
+          gap={4}
+          align="stretch"
+          className="mecc-team-grid"
+        >
           {project.members.map((member, index) => (
             <ClickableCard
               key={member.name}
               label={`View profile for ${member.name}, ${member.title}`}
               padding={4}
-              onClick={() => setSelectedMemberIndex(index)}
+              height="100%"
+              onClick={() => {
+                setHasOpenedModal(true);
+                setSelectedMemberIndex(index);
+              }}
             >
-              <VStack gap={3}>
+              <VStack gap={3} className="mecc-team-card-stack">
                 {member.photo ? (
                   <AspectRatio ratio={4 / 5} fit="cover">
                     <img
@@ -85,9 +99,21 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
                   <Avatar name={member.name} size="lg" shape="rounded" />
                 )}
 
-                <VStack gap={1}>
-                  <Heading level={3}>{member.name}</Heading>
-                  <Text type="supporting" color="secondary">
+                <VStack gap={1} className="mecc-team-card-text">
+                  <Heading
+                    level={3}
+                    maxLines={1}
+                    className="mecc-team-card-name"
+                  >
+                    {member.name}
+                  </Heading>
+                  <Text
+                    type="supporting"
+                    color="secondary"
+                    display="block"
+                    maxLines={1}
+                    className="mecc-team-card-role"
+                  >
                     {member.title}
                   </Text>
                   {member.description?.trim() ? (
@@ -140,6 +166,7 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
                   src={src}
                   alt={`${heroTitle} photo ${index + 1}`}
                   loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : undefined}
                   decoding="async"
                 />
               </AspectRatio>
@@ -197,29 +224,35 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
         </StackItem>
       ) : null}
 
-      <TeamMemberModal
-        member={selectedMember}
-        onClose={() => setSelectedMemberIndex(null)}
-        onPrevious={
-          canCycleMembers
-            ? () =>
-                setSelectedMemberIndex((prev) =>
-                  prev !== null
-                    ? (prev - 1 + project.members.length) %
-                      project.members.length
-                    : null,
-                )
-            : undefined
-        }
-        onNext={
-          canCycleMembers
-            ? () =>
-                setSelectedMemberIndex((prev) =>
-                  prev !== null ? (prev + 1) % project.members.length : null,
-                )
-            : undefined
-        }
-      />
+      {hasOpenedModal ? (
+        <Suspense fallback={null}>
+          <TeamMemberModal
+            member={selectedMember}
+            onClose={() => setSelectedMemberIndex(null)}
+            onPrevious={
+              canCycleMembers
+                ? () =>
+                    setSelectedMemberIndex((prev) =>
+                      prev !== null
+                        ? (prev - 1 + project.members.length) %
+                          project.members.length
+                        : null,
+                    )
+                : undefined
+            }
+            onNext={
+              canCycleMembers
+                ? () =>
+                    setSelectedMemberIndex((prev) =>
+                      prev !== null
+                        ? (prev + 1) % project.members.length
+                        : null,
+                    )
+                : undefined
+            }
+          />
+        </Suspense>
+      ) : null}
     </VStack>
   );
 }

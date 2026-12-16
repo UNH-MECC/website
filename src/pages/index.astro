@@ -8,5 +8,5 @@ if (!teamEntry) throw new Error('Missing current team roster in details/MEMBERS.
 const members = teamEntry.data.members;
 ---
 <BaseLayout title="UNH MECC" description="UNH's Marine Energy Collegiate Competition team.">
-  <HomePage client:load members={members} />
+  <HomePage client:idle members={members} />
 </BaseLayout>

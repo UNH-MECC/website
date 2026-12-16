@@ -30,6 +30,7 @@ export function GridSpotlight(): JSX.Element | null {
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
+    const desktopWidthQuery = window.matchMedia('(min-width: 1120px)');
 
     const setOpacity = (value: '0' | '1') => {
       leftEl.style.setProperty('--trail-opacity', value);
@@ -37,6 +38,7 @@ export function GridSpotlight(): JSX.Element | null {
     };
 
     let rafId = 0;
+    let listenersAttached = false;
     let needsEntryStamp = true;
     let lastStampX = -999;
     let lastStampY = -999;
@@ -89,7 +91,9 @@ export function GridSpotlight(): JSX.Element | null {
     };
 
     const isSpotlightDisabled = () =>
-      reducedMotionQuery.matches || coarsePointerQuery.matches;
+      reducedMotionQuery.matches ||
+      coarsePointerQuery.matches ||
+      !desktopWidthQuery.matches;
 
     const tick = (now: number) => {
       rafId = 0;
@@ -194,35 +198,57 @@ export function GridSpotlight(): JSX.Element | null {
       }
     };
 
-    const handlePreferenceChange = () => {
-      if (isSpotlightDisabled()) {
-        clearAllImmediately();
+    const attachInteractionListeners = () => {
+      if (listenersAttached) {
+        return;
       }
+      listenersAttached = true;
+      window.addEventListener('pointermove', handlePointerMove, { passive: true });
+      window.addEventListener('scroll', handleViewportChange, { passive: true });
+      window.addEventListener('resize', handleViewportChange, { passive: true });
+      window.addEventListener('blur', handlePointerExit);
+      document.documentElement.addEventListener('pointerleave', handlePointerExit, {
+        passive: true,
+      });
     };
 
-    if (isSpotlightDisabled()) {
-      setOpacity('0');
-    }
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('scroll', handleViewportChange, { passive: true });
-    window.addEventListener('resize', handleViewportChange, { passive: true });
-    window.addEventListener('blur', handlePointerExit);
-    document.documentElement.addEventListener('pointerleave', handlePointerExit, {
-      passive: true,
-    });
-    reducedMotionQuery.addEventListener('change', handlePreferenceChange);
-    coarsePointerQuery.addEventListener('change', handlePreferenceChange);
-
-    return () => {
-      cancelPendingFrame();
+    const detachInteractionListeners = () => {
+      if (!listenersAttached) {
+        return;
+      }
+      listenersAttached = false;
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleViewportChange);
       window.removeEventListener('resize', handleViewportChange);
       window.removeEventListener('blur', handlePointerExit);
       document.documentElement.removeEventListener('pointerleave', handlePointerExit);
+    };
+
+    const handlePreferenceChange = () => {
+      if (isSpotlightDisabled()) {
+        detachInteractionListeners();
+        clearAllImmediately();
+      } else {
+        attachInteractionListeners();
+      }
+    };
+
+    if (isSpotlightDisabled()) {
+      setOpacity('0');
+    } else {
+      attachInteractionListeners();
+    }
+
+    reducedMotionQuery.addEventListener('change', handlePreferenceChange);
+    coarsePointerQuery.addEventListener('change', handlePreferenceChange);
+    desktopWidthQuery.addEventListener('change', handlePreferenceChange);
+
+    return () => {
+      cancelPendingFrame();
+      detachInteractionListeners();
       reducedMotionQuery.removeEventListener('change', handlePreferenceChange);
       coarsePointerQuery.removeEventListener('change', handlePreferenceChange);
+      desktopWidthQuery.removeEventListener('change', handlePreferenceChange);
     };
   }, []);
 

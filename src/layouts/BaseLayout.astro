@@ -28,6 +28,7 @@ const archiveYears = (await getCollection('archive'))
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       (function () {
         function applyTheme() {
@@ -271,7 +272,7 @@ const archiveYears = (await getCollection('archive'))
           gap: var(--spacing-2);
         }
         :global(.archive-serif-title) {
-          font-size: clamp(var(--font-size-2xl), 7vw, var(--font-size-4xl));
+          font-size: clamp(var(--font-size-2xl), 7vw, var(--font-size-4xl)) !important;
           line-height: 1.15;
           overflow-wrap: break-word;
         }
