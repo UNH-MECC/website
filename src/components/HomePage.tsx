@@ -12,7 +12,6 @@ import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { TeamMemberModal } from './TeamMemberModal';
-import { getMemberAvatarMeshProps } from '../utils/avatarTone';
 
 export interface TeamMember {
   name: string;
@@ -133,20 +132,22 @@ export function HomePage({ members }: HomePageProps) {
             Team
           </Heading>
 
-          <Grid
-            columns={{ minWidth: 220, max: 4 }}
-            gap={5}
-            align="stretch"
-            className="mecc-team-grid"
-          >
-            {members.map((member, index) => (
-              <ClickableCard
-                key={member.name}
-                label={`View profile for ${member.name}, ${member.title}`}
-                padding={4}
-                height="100%"
-                onClick={() => setSelectedMemberIndex(index)}
+          <VStack className="mecc-team-tray-outer" gap={0}>
+            <VStack className="mecc-team-tray-inner" padding={3} gap={0}>
+              <Grid
+                columns={{ minWidth: 220, max: 4 }}
+                gap={3}
+                align="stretch"
+                className="mecc-team-grid"
               >
+                {members.map((member, index) => (
+                  <ClickableCard
+                    key={member.name}
+                    label={`View profile for ${member.name}, ${member.title}`}
+                    padding={4}
+                    height="100%"
+                    onClick={() => setSelectedMemberIndex(index)}
+                  >
                 <VStack gap={3} className="mecc-team-card-stack">
                   {member.photo ? (
                     <AspectRatio ratio={4 / 5} fit="cover">
@@ -162,7 +163,6 @@ export function HomePage({ members }: HomePageProps) {
                       name={member.name}
                       size="lg"
                       shape="rounded"
-                      {...getMemberAvatarMeshProps(member.name)}
                     />
                   )}
 
@@ -192,7 +192,9 @@ export function HomePage({ members }: HomePageProps) {
                 </VStack>
               </ClickableCard>
             ))}
-          </Grid>
+              </Grid>
+            </VStack>
+          </VStack>
         </VStack>
       </Section>
 

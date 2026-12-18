@@ -19,7 +19,6 @@ import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
 import { Toolbar } from '@astryxdesign/core/Toolbar';
 import { VStack } from '@astryxdesign/core/VStack';
-import { getMemberAvatarMeshProps } from '../utils/avatarTone';
 import '../styles/archive-mobile.css';
 
 export interface ArchiveMember {
@@ -558,7 +557,6 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                 <Avatar
                                   name={selectedFile.member.name}
                                   size={96}
-                                  {...getMemberAvatarMeshProps(selectedFile.member.name)}
                                 />
                               )}
 
@@ -780,7 +778,6 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                   name={memberNode.member.name}
                                   size="sm"
                                   tooltip={false}
-                                  {...getMemberAvatarMeshProps(memberNode.member.name)}
                                 />
                                 <VStack as="span" gap={0} hAlign="start">
                                   <Text type="label">{memberNode.member.name}</Text>

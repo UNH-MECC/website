@@ -13,10 +13,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { TeamMember } from './HomePage';
 import { TeamMemberModal } from './TeamMemberModal';
-import {
-  getMemberAvatarMeshProps,
-  getYearCarouselMesh,
-} from '../utils/avatarTone';
+import { getYearCarouselMesh } from '../utils/avatarTone';
 
 export interface ArchiveDetailProject {
   year: string;
@@ -67,20 +64,22 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
       <VStack gap={5}>
         <Heading level={2}>Team</Heading>
 
-        <Grid
-          columns={{ minWidth: 200, max: 4 }}
-          gap={4}
-          align="stretch"
-          className="mecc-team-grid"
-        >
-          {project.members.map((member, index) => (
-            <ClickableCard
-              key={member.name}
-              label={`View profile for ${member.name}, ${member.title}`}
-              padding={4}
-              height="100%"
-              onClick={() => setSelectedMemberIndex(index)}
+        <VStack className="mecc-team-tray-outer" gap={0}>
+          <VStack className="mecc-team-tray-inner" padding={3} gap={0}>
+            <Grid
+              columns={{ minWidth: 200, max: 4 }}
+              gap={3}
+              align="stretch"
+              className="mecc-team-grid"
             >
+              {project.members.map((member, index) => (
+                <ClickableCard
+                  key={member.name}
+                  label={`View profile for ${member.name}, ${member.title}`}
+                  padding={4}
+                  height="100%"
+                  onClick={() => setSelectedMemberIndex(index)}
+                >
               <VStack gap={3} className="mecc-team-card-stack">
                 {member.photo ? (
                   <AspectRatio ratio={4 / 5} fit="cover">
@@ -96,7 +95,6 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
                     name={member.name}
                     size="lg"
                     shape="rounded"
-                    {...getMemberAvatarMeshProps(member.name)}
                   />
                 )}
 
@@ -126,7 +124,9 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
               </VStack>
             </ClickableCard>
           ))}
-        </Grid>
+            </Grid>
+          </VStack>
+        </VStack>
       </VStack>
     </Section>
   ) : null;
