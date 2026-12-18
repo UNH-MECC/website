@@ -13,6 +13,10 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { TeamMember } from './HomePage';
 import { TeamMemberModal } from './TeamMemberModal';
+import {
+  getMemberAvatarMeshProps,
+  getYearCarouselMesh,
+} from '../utils/avatarTone';
 
 export interface ArchiveDetailProject {
   year: string;
@@ -88,7 +92,12 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
                     />
                   </AspectRatio>
                 ) : (
-                  <Avatar name={member.name} size="lg" shape="rounded" />
+                  <Avatar
+                    name={member.name}
+                    size="lg"
+                    shape="rounded"
+                    {...getMemberAvatarMeshProps(member.name)}
+                  />
                 )}
 
                 <VStack gap={1} className="mecc-team-card-text">
@@ -166,8 +175,16 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
           </Carousel>
         ) : (
           <AspectRatio ratio={16 / 9}>
-            <Card padding={6} width="100%" height="100%">
-              <VStack height="100%" vAlign="center" hAlign="center">
+            <Card
+              padding={6}
+              width="100%"
+              height="100%"
+              data-carousel-mesh={getYearCarouselMesh(project.year)}
+            >
+              <VStack height="100%" vAlign="center" hAlign="center" gap={1}>
+                <Text type="label" color="primary">
+                  {heroTitle}
+                </Text>
                 <Text type="supporting" color="secondary">
                   Project imagery coming soon
                 </Text>

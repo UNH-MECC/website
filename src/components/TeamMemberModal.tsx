@@ -13,6 +13,7 @@ import { Section } from '@astryxdesign/core/Section';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { TeamMember } from './HomePage';
+import { getMemberAvatarMeshProps } from '../utils/avatarTone';
 import '../styles/team-modal.css';
 
 export interface TeamMemberModalProps {
@@ -104,10 +105,9 @@ export function TeamMemberModal({
   }, [isOpen, onPrevious, onNext]);
   const bio =
     member?.bio?.trim() || member?.description?.trim() || FALLBACK_BIO;
-  const academicSummary = formatAcademicSummary(
-    member?.major,
-    member?.graduationYear,
-  );
+  const academicSummary =
+    member?.academicTitle?.trim() ||
+    formatAcademicSummary(member?.major, member?.graduationYear);
   const linkedinUrl = normalizeExternalUrl(member?.linkedin);
   const githubUrl = normalizeExternalUrl(member?.github);
   const hasSocialLinks = Boolean(linkedinUrl || githubUrl);
@@ -205,7 +205,12 @@ export function TeamMemberModal({
                         </AspectRatio>
                       </Section>
                     ) : (
-                      <Avatar name={member.name} size={96} shape="rounded" />
+                      <Avatar
+                        name={member.name}
+                        size={96}
+                        shape="rounded"
+                        {...getMemberAvatarMeshProps(member.name)}
+                      />
                     )}
 
                     <VStack gap={1}>

@@ -4,11 +4,13 @@ members:
   - name: Arezoo Hasankhani
     photo: ""
     title: Faculty Advisor
+    academicTitle: Assistant Professor
     github: "https://github.com/ahasankhani"
     linkedin: "https://www.linkedin.com/in/arezoo-hasankhani/"
   - name: Julie Paprocki
     photo: ""
     title: Faculty Advisor
+    academicTitle: Assistant Professor
     linkedin: "https://www.linkedin.com/in/julie-paprocki-a6748999/"
   - name: Nick Ouellette
     photo: ""

@@ -74,6 +74,7 @@ export function SiteShell({
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const isSocialPinnedRef = useRef(false);
+  const wasMegaOpenRef = useRef(false);
   const measureRef = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLElement | null>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -184,7 +185,17 @@ export function SiteShell({
       innerEl.style.setProperty('--mega-height', `${measureEl.offsetHeight}px`);
     };
 
-    syncHeight();
+    const isOpeningFromClosed = activeMenu !== null && !wasMegaOpenRef.current;
+    wasMegaOpenRef.current = activeMenu !== null;
+
+    if (isOpeningFromClosed) {
+      innerEl.style.transition = 'none';
+      syncHeight();
+      void innerEl.offsetHeight;
+      innerEl.style.transition = '';
+    } else {
+      syncHeight();
+    }
 
     if (typeof ResizeObserver === 'undefined') {
       return;
@@ -247,16 +258,19 @@ export function SiteShell({
       return;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const desktopQuery = window.matchMedia('(min-width: 768px)');
     if (desktopQuery.matches) {
       closeMobileMenu();
-      return () => {
-        document.body.style.overflow = previousOverflow;
-      };
+      return;
     }
+
+    const scrollY = window.scrollY;
+    const previousBodyTop = document.body.style.top;
+    const html = document.documentElement;
+
+    html.dataset.mobileMenuOpen = 'true';
+    document.body.style.top = scrollY > 0 ? `-${scrollY}px` : '0px';
+    syncMobileDrawerTop();
 
     const handleViewportChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -275,11 +289,18 @@ export function SiteShell({
     window.addEventListener('keydown', handleDrawerKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      delete html.dataset.mobileMenuOpen;
+      document.body.style.top = previousBodyTop;
+      if (scrollY > 0) {
+        const previousScrollBehavior = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        window.scrollTo(0, scrollY);
+        html.style.scrollBehavior = previousScrollBehavior;
+      }
       desktopQuery.removeEventListener('change', handleViewportChange);
       window.removeEventListener('keydown', handleDrawerKeyDown);
     };
-  }, [isMobileMenuOpen, closeMobileMenu]);
+  }, [isMobileMenuOpen, closeMobileMenu, syncMobileDrawerTop]);
 
   const isArchive =
     activePath === '/archive' ||
@@ -435,7 +456,7 @@ export function SiteShell({
                             padding={4}
                           >
                             <HStack gap={3} vAlign="center" height="100%">
-                              <Icon icon="calendar" size="md" color="secondary" />
+                              <Icon icon="calendar" size="md" color="blue" />
                               <VStack gap={0.5}>
                                 <Text type="label">{entry.year}</Text>
                                 <Text type="supporting" color="secondary">
@@ -458,7 +479,7 @@ export function SiteShell({
                           </VStack>
                           <Button
                             label="Open Explorer"
-                            variant="secondary"
+                            variant="primary"
                             size="sm"
                             href="/archive"
                           />
@@ -475,7 +496,7 @@ export function SiteShell({
                       padding={4}
                     >
                       <HStack gap={3} vAlign="center">
-                        <Icon icon="social:github" size="md" color="secondary" />
+                        <Icon icon="social:github" size="md" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">GitHub</Text>
                           <Text type="supporting" color="secondary">
@@ -491,7 +512,7 @@ export function SiteShell({
                       padding={4}
                     >
                       <HStack gap={3} vAlign="center">
-                        <Icon icon="social:instagram" size="md" color="secondary" />
+                        <Icon icon="social:instagram" size="md" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">Instagram</Text>
                           <Text type="supporting" color="secondary">
@@ -577,7 +598,7 @@ export function SiteShell({
                       onClick={closeMobileMenu}
                     >
                       <HStack gap={3} vAlign="center">
-                        <Icon icon="calendar" size="sm" color="secondary" />
+                        <Icon icon="calendar" size="sm" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">{entry.year}</Text>
                           <Text type="supporting" color="secondary">
@@ -606,7 +627,7 @@ export function SiteShell({
                     onClick={closeMobileMenu}
                   >
                     <HStack gap={3} vAlign="center">
-                      <Icon icon="social:github" size="sm" color="secondary" />
+                      <Icon icon="social:github" size="sm" color="blue" />
                       <VStack gap={0.5}>
                         <Text type="label">GitHub</Text>
                         <Text type="supporting" color="secondary">
@@ -623,7 +644,7 @@ export function SiteShell({
                     onClick={closeMobileMenu}
                   >
                     <HStack gap={3} vAlign="center">
-                      <Icon icon="social:instagram" size="sm" color="secondary" />
+                      <Icon icon="social:instagram" size="sm" color="blue" />
                       <VStack gap={0.5}>
                         <Text type="label">Instagram</Text>
                         <Text type="supporting" color="secondary">

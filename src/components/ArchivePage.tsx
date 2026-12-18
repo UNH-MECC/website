@@ -19,6 +19,7 @@ import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Text } from '@astryxdesign/core/Text';
 import { Toolbar } from '@astryxdesign/core/Toolbar';
 import { VStack } from '@astryxdesign/core/VStack';
+import { getMemberAvatarMeshProps } from '../utils/avatarTone';
 import '../styles/archive-mobile.css';
 
 export interface ArchiveMember {
@@ -441,6 +442,18 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                       : item.kind === 'overview'
                                         ? InfoOutlineIcon
                                         : 'copy';
+                                const iconColor =
+                                  item.kind === 'year'
+                                    ? 'blue'
+                                    : item.kind === 'team-folder'
+                                      ? 'purple'
+                                      : item.kind === 'media-folder'
+                                        ? 'teal'
+                                        : item.kind === 'overview'
+                                          ? 'pink'
+                                          : item.kind === 'member'
+                                            ? 'pink'
+                                            : 'orange';
                                 return (
                                   <ListItem
                                     key={item.id}
@@ -448,7 +461,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                     startContent={
                                       <Icon
                                         icon={iconProp}
-                                        color={isFolder ? 'accent' : 'secondary'}
+                                        color={iconColor}
                                         size="sm"
                                       />
                                     }
@@ -542,7 +555,11 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                   />
                                 </AspectRatio>
                               ) : (
-                                <Avatar name={selectedFile.member.name} size={96} />
+                                <Avatar
+                                  name={selectedFile.member.name}
+                                  size={96}
+                                  {...getMemberAvatarMeshProps(selectedFile.member.name)}
+                                />
                               )}
 
                               <VStack gap={1}>
@@ -661,14 +678,14 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                       value="overview"
                       label="Overview"
                       panelId={mobilePanelId}
-                      icon={<Icon icon={InfoOutlineIcon} color="secondary" size="sm" />}
+                      icon={<Icon icon={InfoOutlineIcon} color="pink" size="sm" />}
                     />
                     {memberNodes.length > 0 ? (
                       <Tab
                         value="team"
                         label="Team"
                         panelId={mobilePanelId}
-                        icon={<Icon icon="viewColumns" color="secondary" size="sm" />}
+                        icon={<Icon icon="viewColumns" color="purple" size="sm" />}
                       />
                     ) : null}
                     {mediaNodes.length > 0 ? (
@@ -676,7 +693,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                         value="media"
                         label="Media"
                         panelId={mobilePanelId}
-                        icon={<Icon icon="copy" color="secondary" size="sm" />}
+                        icon={<Icon icon="copy" color="teal" size="sm" />}
                       />
                     ) : null}
                   </TabList>
@@ -763,6 +780,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                   name={memberNode.member.name}
                                   size="sm"
                                   tooltip={false}
+                                  {...getMemberAvatarMeshProps(memberNode.member.name)}
                                 />
                                 <VStack as="span" gap={0} hAlign="start">
                                   <Text type="label">{memberNode.member.name}</Text>
@@ -840,7 +858,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                               key={mediaNode.id}
                               label={mediaNode.fileName}
                               startContent={
-                                <Icon icon="copy" color="secondary" size="sm" />
+                                <Icon icon="copy" color="orange" size="sm" />
                               }
                               isSelected={mediaNode.id === activeMediaNode.id}
                               onClick={() => handleSelect(2, mediaNode)}

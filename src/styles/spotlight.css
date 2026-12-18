@@ -7,149 +7,21 @@
   .mecc-grid-trail.mecc-grid-trail-left,
   .mecc-grid-trail.mecc-grid-trail-right {
     display: block;
-    position: absolute;
+    position: fixed;
     top: 0;
     bottom: 0;
+    height: 100vh;
     pointer-events: none;
     z-index: 0;
-    opacity: var(--trail-opacity, 0);
-    transition: opacity 220ms ease;
-    background-image:
-      linear-gradient(to right, var(--gutter-grid-spot) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--gutter-grid-spot) 1px, transparent 1px);
-    background-size: 28px 28px;
-    background-repeat: repeat;
   }
 
   .mecc-grid-trail.mecc-grid-trail-left {
     left: 0;
-    right: calc(50% + 520px);
-    background-position: right top;
-    -webkit-mask-image:
-      radial-gradient(var(--tr0, 145px) circle at var(--lx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, var(--ta0, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr1, 145px) circle at var(--lx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, var(--ta1, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr2, 145px) circle at var(--lx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, var(--ta2, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr3, 145px) circle at var(--lx3, -999px) var(--ty3, -999px), rgba(0, 0, 0, var(--ta3, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr4, 145px) circle at var(--lx4, -999px) var(--ty4, -999px), rgba(0, 0, 0, var(--ta4, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr5, 145px) circle at var(--lx5, -999px) var(--ty5, -999px), rgba(0, 0, 0, var(--ta5, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr6, 145px) circle at var(--lx6, -999px) var(--ty6, -999px), rgba(0, 0, 0, var(--ta6, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr7, 145px) circle at var(--lx7, -999px) var(--ty7, -999px), rgba(0, 0, 0, var(--ta7, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr8, 145px) circle at var(--lx8, -999px) var(--ty8, -999px), rgba(0, 0, 0, var(--ta8, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr9, 145px) circle at var(--lx9, -999px) var(--ty9, -999px), rgba(0, 0, 0, var(--ta9, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr10, 145px) circle at var(--lx10, -999px) var(--ty10, -999px), rgba(0, 0, 0, var(--ta10, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr11, 145px) circle at var(--lx11, -999px) var(--ty11, -999px), rgba(0, 0, 0, var(--ta11, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr12, 145px) circle at var(--lx12, -999px) var(--ty12, -999px), rgba(0, 0, 0, var(--ta12, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr13, 145px) circle at var(--lx13, -999px) var(--ty13, -999px), rgba(0, 0, 0, var(--ta13, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr14, 145px) circle at var(--lx14, -999px) var(--ty14, -999px), rgba(0, 0, 0, var(--ta14, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr15, 145px) circle at var(--lx15, -999px) var(--ty15, -999px), rgba(0, 0, 0, var(--ta15, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr16, 145px) circle at var(--lx16, -999px) var(--ty16, -999px), rgba(0, 0, 0, var(--ta16, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr17, 145px) circle at var(--lx17, -999px) var(--ty17, -999px), rgba(0, 0, 0, var(--ta17, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr18, 145px) circle at var(--lx18, -999px) var(--ty18, -999px), rgba(0, 0, 0, var(--ta18, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr19, 145px) circle at var(--lx19, -999px) var(--ty19, -999px), rgba(0, 0, 0, var(--ta19, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr20, 145px) circle at var(--lx20, -999px) var(--ty20, -999px), rgba(0, 0, 0, var(--ta20, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr21, 145px) circle at var(--lx21, -999px) var(--ty21, -999px), rgba(0, 0, 0, var(--ta21, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr22, 145px) circle at var(--lx22, -999px) var(--ty22, -999px), rgba(0, 0, 0, var(--ta22, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr23, 145px) circle at var(--lx23, -999px) var(--ty23, -999px), rgba(0, 0, 0, var(--ta23, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr24, 145px) circle at var(--lx24, -999px) var(--ty24, -999px), rgba(0, 0, 0, var(--ta24, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr25, 145px) circle at var(--lx25, -999px) var(--ty25, -999px), rgba(0, 0, 0, var(--ta25, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr26, 145px) circle at var(--lx26, -999px) var(--ty26, -999px), rgba(0, 0, 0, var(--ta26, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr27, 145px) circle at var(--lx27, -999px) var(--ty27, -999px), rgba(0, 0, 0, var(--ta27, 0)) 0%, transparent 72%);
-    -webkit-mask-composite: source-over;
-    mask-image:
-      radial-gradient(var(--tr0, 145px) circle at var(--lx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, var(--ta0, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr1, 145px) circle at var(--lx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, var(--ta1, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr2, 145px) circle at var(--lx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, var(--ta2, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr3, 145px) circle at var(--lx3, -999px) var(--ty3, -999px), rgba(0, 0, 0, var(--ta3, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr4, 145px) circle at var(--lx4, -999px) var(--ty4, -999px), rgba(0, 0, 0, var(--ta4, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr5, 145px) circle at var(--lx5, -999px) var(--ty5, -999px), rgba(0, 0, 0, var(--ta5, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr6, 145px) circle at var(--lx6, -999px) var(--ty6, -999px), rgba(0, 0, 0, var(--ta6, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr7, 145px) circle at var(--lx7, -999px) var(--ty7, -999px), rgba(0, 0, 0, var(--ta7, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr8, 145px) circle at var(--lx8, -999px) var(--ty8, -999px), rgba(0, 0, 0, var(--ta8, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr9, 145px) circle at var(--lx9, -999px) var(--ty9, -999px), rgba(0, 0, 0, var(--ta9, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr10, 145px) circle at var(--lx10, -999px) var(--ty10, -999px), rgba(0, 0, 0, var(--ta10, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr11, 145px) circle at var(--lx11, -999px) var(--ty11, -999px), rgba(0, 0, 0, var(--ta11, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr12, 145px) circle at var(--lx12, -999px) var(--ty12, -999px), rgba(0, 0, 0, var(--ta12, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr13, 145px) circle at var(--lx13, -999px) var(--ty13, -999px), rgba(0, 0, 0, var(--ta13, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr14, 145px) circle at var(--lx14, -999px) var(--ty14, -999px), rgba(0, 0, 0, var(--ta14, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr15, 145px) circle at var(--lx15, -999px) var(--ty15, -999px), rgba(0, 0, 0, var(--ta15, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr16, 145px) circle at var(--lx16, -999px) var(--ty16, -999px), rgba(0, 0, 0, var(--ta16, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr17, 145px) circle at var(--lx17, -999px) var(--ty17, -999px), rgba(0, 0, 0, var(--ta17, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr18, 145px) circle at var(--lx18, -999px) var(--ty18, -999px), rgba(0, 0, 0, var(--ta18, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr19, 145px) circle at var(--lx19, -999px) var(--ty19, -999px), rgba(0, 0, 0, var(--ta19, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr20, 145px) circle at var(--lx20, -999px) var(--ty20, -999px), rgba(0, 0, 0, var(--ta20, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr21, 145px) circle at var(--lx21, -999px) var(--ty21, -999px), rgba(0, 0, 0, var(--ta21, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr22, 145px) circle at var(--lx22, -999px) var(--ty22, -999px), rgba(0, 0, 0, var(--ta22, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr23, 145px) circle at var(--lx23, -999px) var(--ty23, -999px), rgba(0, 0, 0, var(--ta23, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr24, 145px) circle at var(--lx24, -999px) var(--ty24, -999px), rgba(0, 0, 0, var(--ta24, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr25, 145px) circle at var(--lx25, -999px) var(--ty25, -999px), rgba(0, 0, 0, var(--ta25, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr26, 145px) circle at var(--lx26, -999px) var(--ty26, -999px), rgba(0, 0, 0, var(--ta26, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr27, 145px) circle at var(--lx27, -999px) var(--ty27, -999px), rgba(0, 0, 0, var(--ta27, 0)) 0%, transparent 72%);
-    mask-composite: add;
+    width: max(0px, calc(50% - 520px));
   }
 
   .mecc-grid-trail.mecc-grid-trail-right {
     left: calc(50% + 520px);
-    right: 0;
-    background-position: left top;
-    -webkit-mask-image:
-      radial-gradient(var(--tr0, 145px) circle at var(--rx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, var(--ta0, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr1, 145px) circle at var(--rx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, var(--ta1, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr2, 145px) circle at var(--rx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, var(--ta2, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr3, 145px) circle at var(--rx3, -999px) var(--ty3, -999px), rgba(0, 0, 0, var(--ta3, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr4, 145px) circle at var(--rx4, -999px) var(--ty4, -999px), rgba(0, 0, 0, var(--ta4, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr5, 145px) circle at var(--rx5, -999px) var(--ty5, -999px), rgba(0, 0, 0, var(--ta5, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr6, 145px) circle at var(--rx6, -999px) var(--ty6, -999px), rgba(0, 0, 0, var(--ta6, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr7, 145px) circle at var(--rx7, -999px) var(--ty7, -999px), rgba(0, 0, 0, var(--ta7, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr8, 145px) circle at var(--rx8, -999px) var(--ty8, -999px), rgba(0, 0, 0, var(--ta8, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr9, 145px) circle at var(--rx9, -999px) var(--ty9, -999px), rgba(0, 0, 0, var(--ta9, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr10, 145px) circle at var(--rx10, -999px) var(--ty10, -999px), rgba(0, 0, 0, var(--ta10, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr11, 145px) circle at var(--rx11, -999px) var(--ty11, -999px), rgba(0, 0, 0, var(--ta11, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr12, 145px) circle at var(--rx12, -999px) var(--ty12, -999px), rgba(0, 0, 0, var(--ta12, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr13, 145px) circle at var(--rx13, -999px) var(--ty13, -999px), rgba(0, 0, 0, var(--ta13, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr14, 145px) circle at var(--rx14, -999px) var(--ty14, -999px), rgba(0, 0, 0, var(--ta14, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr15, 145px) circle at var(--rx15, -999px) var(--ty15, -999px), rgba(0, 0, 0, var(--ta15, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr16, 145px) circle at var(--rx16, -999px) var(--ty16, -999px), rgba(0, 0, 0, var(--ta16, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr17, 145px) circle at var(--rx17, -999px) var(--ty17, -999px), rgba(0, 0, 0, var(--ta17, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr18, 145px) circle at var(--rx18, -999px) var(--ty18, -999px), rgba(0, 0, 0, var(--ta18, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr19, 145px) circle at var(--rx19, -999px) var(--ty19, -999px), rgba(0, 0, 0, var(--ta19, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr20, 145px) circle at var(--rx20, -999px) var(--ty20, -999px), rgba(0, 0, 0, var(--ta20, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr21, 145px) circle at var(--rx21, -999px) var(--ty21, -999px), rgba(0, 0, 0, var(--ta21, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr22, 145px) circle at var(--rx22, -999px) var(--ty22, -999px), rgba(0, 0, 0, var(--ta22, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr23, 145px) circle at var(--rx23, -999px) var(--ty23, -999px), rgba(0, 0, 0, var(--ta23, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr24, 145px) circle at var(--rx24, -999px) var(--ty24, -999px), rgba(0, 0, 0, var(--ta24, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr25, 145px) circle at var(--rx25, -999px) var(--ty25, -999px), rgba(0, 0, 0, var(--ta25, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr26, 145px) circle at var(--rx26, -999px) var(--ty26, -999px), rgba(0, 0, 0, var(--ta26, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr27, 145px) circle at var(--rx27, -999px) var(--ty27, -999px), rgba(0, 0, 0, var(--ta27, 0)) 0%, transparent 72%);
-    -webkit-mask-composite: source-over;
-    mask-image:
-      radial-gradient(var(--tr0, 145px) circle at var(--rx0, -999px) var(--ty0, -999px), rgba(0, 0, 0, var(--ta0, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr1, 145px) circle at var(--rx1, -999px) var(--ty1, -999px), rgba(0, 0, 0, var(--ta1, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr2, 145px) circle at var(--rx2, -999px) var(--ty2, -999px), rgba(0, 0, 0, var(--ta2, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr3, 145px) circle at var(--rx3, -999px) var(--ty3, -999px), rgba(0, 0, 0, var(--ta3, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr4, 145px) circle at var(--rx4, -999px) var(--ty4, -999px), rgba(0, 0, 0, var(--ta4, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr5, 145px) circle at var(--rx5, -999px) var(--ty5, -999px), rgba(0, 0, 0, var(--ta5, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr6, 145px) circle at var(--rx6, -999px) var(--ty6, -999px), rgba(0, 0, 0, var(--ta6, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr7, 145px) circle at var(--rx7, -999px) var(--ty7, -999px), rgba(0, 0, 0, var(--ta7, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr8, 145px) circle at var(--rx8, -999px) var(--ty8, -999px), rgba(0, 0, 0, var(--ta8, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr9, 145px) circle at var(--rx9, -999px) var(--ty9, -999px), rgba(0, 0, 0, var(--ta9, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr10, 145px) circle at var(--rx10, -999px) var(--ty10, -999px), rgba(0, 0, 0, var(--ta10, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr11, 145px) circle at var(--rx11, -999px) var(--ty11, -999px), rgba(0, 0, 0, var(--ta11, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr12, 145px) circle at var(--rx12, -999px) var(--ty12, -999px), rgba(0, 0, 0, var(--ta12, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr13, 145px) circle at var(--rx13, -999px) var(--ty13, -999px), rgba(0, 0, 0, var(--ta13, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr14, 145px) circle at var(--rx14, -999px) var(--ty14, -999px), rgba(0, 0, 0, var(--ta14, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr15, 145px) circle at var(--rx15, -999px) var(--ty15, -999px), rgba(0, 0, 0, var(--ta15, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr16, 145px) circle at var(--rx16, -999px) var(--ty16, -999px), rgba(0, 0, 0, var(--ta16, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr17, 145px) circle at var(--rx17, -999px) var(--ty17, -999px), rgba(0, 0, 0, var(--ta17, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr18, 145px) circle at var(--rx18, -999px) var(--ty18, -999px), rgba(0, 0, 0, var(--ta18, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr19, 145px) circle at var(--rx19, -999px) var(--ty19, -999px), rgba(0, 0, 0, var(--ta19, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr20, 145px) circle at var(--rx20, -999px) var(--ty20, -999px), rgba(0, 0, 0, var(--ta20, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr21, 145px) circle at var(--rx21, -999px) var(--ty21, -999px), rgba(0, 0, 0, var(--ta21, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr22, 145px) circle at var(--rx22, -999px) var(--ty22, -999px), rgba(0, 0, 0, var(--ta22, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr23, 145px) circle at var(--rx23, -999px) var(--ty23, -999px), rgba(0, 0, 0, var(--ta23, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr24, 145px) circle at var(--rx24, -999px) var(--ty24, -999px), rgba(0, 0, 0, var(--ta24, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr25, 145px) circle at var(--rx25, -999px) var(--ty25, -999px), rgba(0, 0, 0, var(--ta25, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr26, 145px) circle at var(--rx26, -999px) var(--ty26, -999px), rgba(0, 0, 0, var(--ta26, 0)) 0%, transparent 72%),
-      radial-gradient(var(--tr27, 145px) circle at var(--rx27, -999px) var(--ty27, -999px), rgba(0, 0, 0, var(--ta27, 0)) 0%, transparent 72%);
-    mask-composite: add;
+    width: max(0px, calc(50% - 520px));
   }
 }

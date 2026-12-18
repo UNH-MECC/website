@@ -9,6 +9,7 @@ const memberSchema = z.object({
   description: z.string().optional(),
   bio: z.string().optional(),
   major: z.string().optional(),
+  academicTitle: z.string().optional(),
   graduationYear: z.union([z.string(), z.number()]).transform(String).optional(),
   linkedin: z.string().optional(),
   github: z.string().optional(),

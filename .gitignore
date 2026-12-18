@@ -3,18 +3,8 @@ dist/
 .astro/
 
 # Local AI and agent configuration
-.agents/
-.claude/
 .codex/
-.cursor/
-.gemini/
-.opencode/
-.windsurf/
-.aider*
 
 # Agent instructions and planning documents
 [Aa][Gg][Ee][Nn][Tt][Ss].md
-[Cc][Ll][Aa][Uu][Dd][Ee].md
 [Gg][Ee][Mm][Ii][Nn][Ii].md
-[Pp][Rr][Oo][Dd][Uu][Cc][Tt].md
-[Dd][Ee][Ss][Ii][Gg][Nn].md

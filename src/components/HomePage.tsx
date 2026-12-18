@@ -12,6 +12,7 @@ import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { TeamMemberModal } from './TeamMemberModal';
+import { getMemberAvatarMeshProps } from '../utils/avatarTone';
 
 export interface TeamMember {
   name: string;
@@ -20,6 +21,7 @@ export interface TeamMember {
   description?: string;
   bio?: string;
   major?: string;
+  academicTitle?: string;
   graduationYear?: string;
   linkedin?: string;
   github?: string;
@@ -29,12 +31,14 @@ export interface HomePageProps {
   members: TeamMember[];
 }
 
-const PROJECT_IMAGES = [
-  '/placeholders/slide-1.webp',
-  '/placeholders/slide-2.webp',
-  '/placeholders/slide-3.webp',
-  '/placeholders/slide-4.webp',
-];
+const PROJECT_IMAGES: string[] = [];
+
+const PREVIEW_SLIDES = [
+  { id: 'ocean', label: 'Ocean Energy' },
+  { id: 'sunset', label: 'Prototype & Testing' },
+  { id: 'orchid', label: 'Systems Engineering' },
+  { id: 'lagoon', label: 'Marine Deployment' },
+] as const;
 
 const SPONSORS = [
   { name: 'U.S. Department of Energy', src: '/sponsors/doe.webp' },
@@ -72,38 +76,50 @@ export function HomePage({ members }: HomePageProps) {
         dividers={['start', 'end', 'bottom']}
         className="mecc-page-section"
       >
-        {PROJECT_IMAGES.length > 0 ? (
-          <Carousel
-            gap={0}
-            hasSnap={snapPaging}
-            hasButtons={PROJECT_IMAGES.length > 1}
-            hasEdgeFade={false}
-            hasLoop
-            label="2027 UNH MECC project gallery"
-          >
-            {PROJECT_IMAGES.map((src, index) => (
-              <AspectRatio key={`${src}-${index}`} ratio={16 / 9} fit="cover">
-                <img
-                  src={src}
-                  alt={`2027 UNH MECC project photo ${index + 1}`}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : undefined}
-                  decoding="async"
-                />
-              </AspectRatio>
-            ))}
-          </Carousel>
-        ) : (
-          <AspectRatio ratio={16 / 9}>
-            <Card padding={6} width="100%" height="100%">
-              <VStack height="100%" vAlign="center" hAlign="center">
-                <Text type="supporting" color="secondary">
-                  Project imagery coming soon
-                </Text>
-              </VStack>
-            </Card>
-          </AspectRatio>
-        )}
+        <Carousel
+          gap={0}
+          hasSnap={snapPaging}
+          hasButtons={
+            (PROJECT_IMAGES.length > 0
+              ? PROJECT_IMAGES.length
+              : PREVIEW_SLIDES.length) > 1
+          }
+          hasEdgeFade={false}
+          hasLoop
+          label="2027 UNH MECC project gallery"
+        >
+          {PROJECT_IMAGES.length > 0
+            ? PROJECT_IMAGES.map((src, index) => (
+                <AspectRatio key={`${src}-${index}`} ratio={16 / 9} fit="cover">
+                  <img
+                    src={src}
+                    alt={`2027 UNH MECC project photo ${index + 1}`}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : undefined}
+                    decoding="async"
+                  />
+                </AspectRatio>
+              ))
+            : PREVIEW_SLIDES.map((slide) => (
+                <AspectRatio key={slide.id} ratio={16 / 9}>
+                  <Card
+                    padding={6}
+                    width="100%"
+                    height="100%"
+                    data-carousel-mesh={slide.id}
+                  >
+                    <VStack height="100%" vAlign="center" hAlign="center" gap={1}>
+                      <Text type="label" color="primary">
+                        {slide.label}
+                      </Text>
+                      <Text type="supporting" color="secondary">
+                        Project imagery coming soon
+                      </Text>
+                    </VStack>
+                  </Card>
+                </AspectRatio>
+              ))}
+        </Carousel>
       </Section>
 
       <Section
@@ -142,7 +158,12 @@ export function HomePage({ members }: HomePageProps) {
                       />
                     </AspectRatio>
                   ) : (
-                    <Avatar name={member.name} size="lg" shape="rounded" />
+                    <Avatar
+                      name={member.name}
+                      size="lg"
+                      shape="rounded"
+                      {...getMemberAvatarMeshProps(member.name)}
+                    />
                   )}
 
                   <VStack gap={1} className="mecc-team-card-text">
