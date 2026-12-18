@@ -14,7 +14,7 @@ const MAX_STAMP_STEP = 28;
 const MAX_INTERPOLATE_DISTANCE = 480;
 const MAX_INTERPOLATED_STAMPS = 10;
 const MAX_STAMPS = 400;
-const BASE_GRID_STEP = 28;
+const GRID_STEP = 28;
 const FALLBACK_GRID_SPOT_COLOR = 'rgba(255, 255, 255, 0.11)';
 
 function readGridSpotColor(): string {
@@ -60,7 +60,6 @@ export function GridSpotlight(): JSX.Element | null {
     const desktopWidthQuery = window.matchMedia('(min-width: 1120px)');
 
     let gridSpotColor = readGridSpotColor();
-    let gridStep = BASE_GRID_STEP;
     const themeObserver = new MutationObserver(() => {
       gridSpotColor = readGridSpotColor();
       if (!isSpotlightDisabled() && stamps.length > 0) {
@@ -82,35 +81,6 @@ export function GridSpotlight(): JSX.Element | null {
 
     const getFrame = () =>
       leftCanvas.closest<HTMLElement>('.mecc-main-frame') ?? leftCanvas.parentElement;
-
-    const syncGridStep = () => {
-      const frame = getFrame();
-      if (!frame) {
-        return;
-      }
-      const height = frame.getBoundingClientRect().height;
-      if (height <= 0) {
-        return;
-      }
-      const rows = Math.max(1, Math.floor(height / BASE_GRID_STEP));
-      gridStep = height / rows;
-      frame.style.setProperty('--gutter-grid-step', `${gridStep}px`);
-    };
-
-    syncGridStep();
-    const frameEl = getFrame();
-    const frameResizeObserver =
-      frameEl && typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            syncGridStep();
-            if (!isSpotlightDisabled() && stamps.length > 0) {
-              scheduleTick();
-            }
-          })
-        : null;
-    if (frameResizeObserver && frameEl) {
-      frameResizeObserver.observe(frameEl);
-    }
 
     const cancelPendingFrame = () => {
       if (rafId) {
@@ -214,18 +184,18 @@ export function GridSpotlight(): JSX.Element | null {
         ctx.beginPath();
 
         if (isLeft) {
-          for (let x = gutterWidth - gridStep; x >= 0; x -= gridStep) {
+          for (let x = gutterWidth - GRID_STEP; x >= 0; x -= GRID_STEP) {
             ctx.rect(x, clipTop, 1, clipBottom - clipTop);
           }
         } else {
-          for (let x = 0; x < gutterWidth; x += gridStep) {
+          for (let x = 0; x < gutterWidth; x += GRID_STEP) {
             ctx.rect(x, clipTop, 1, clipBottom - clipTop);
           }
         }
 
         const firstY =
-          frameTop + Math.floor((clipTop - frameTop) / gridStep) * gridStep;
-        for (let y = firstY; y <= clipBottom; y += gridStep) {
+          frameTop + Math.floor((clipTop - frameTop) / GRID_STEP) * GRID_STEP;
+        for (let y = firstY; y <= clipBottom; y += GRID_STEP) {
           ctx.rect(0, y, gutterWidth, 1);
         }
 
@@ -436,7 +406,6 @@ export function GridSpotlight(): JSX.Element | null {
       cancelPendingFrame();
       detachInteractionListeners();
       themeObserver.disconnect();
-      frameResizeObserver?.disconnect();
       reducedMotionQuery.removeEventListener('change', handlePreferenceChange);
       coarsePointerQuery.removeEventListener('change', handlePreferenceChange);
       desktopWidthQuery.removeEventListener('change', handlePreferenceChange);
