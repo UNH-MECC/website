@@ -13,7 +13,6 @@ import { Section } from '@astryxdesign/core/Section';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import type { TeamMember } from './HomePage';
-import { getMemberAvatarMeshProps } from '../utils/avatarTone';
 import '../styles/team-modal.css';
 
 export interface TeamMemberModalProps {
@@ -209,7 +208,6 @@ export function TeamMemberModal({
                         name={member.name}
                         size={96}
                         shape="rounded"
-                        {...getMemberAvatarMeshProps(member.name)}
                       />
                     )}
 
@@ -244,7 +242,7 @@ export function TeamMemberModal({
                             href={linkedinUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            variant="secondary"
+                            variant="primary"
                             size="sm"
                             icon={<Icon icon="social:linkedin" size="sm" />}
                             endContent={<Icon icon="externalLink" size="sm" />}
@@ -256,7 +254,7 @@ export function TeamMemberModal({
                             href={githubUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            variant="secondary"
+                            variant="primary"
                             size="sm"
                             icon={<Icon icon="social:github" size="sm" />}
                             endContent={<Icon icon="externalLink" size="sm" />}

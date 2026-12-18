@@ -55,7 +55,24 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
 .mecc-team-modal-right {
   align-self: stretch;
   padding-inline-end: var(--spacing-8);
-  padding-block-start: var(--spacing-0-5);
+}
+
+.mecc-team-modal-right > p:first-child {
+  margin-block-start: -0.15em;
+}
+
+.mecc-team-tray-outer {
+  background-color: var(--mega-outer-bg);
+  padding: var(--spacing-1-5);
+  border: 1px solid var(--mega-outer-border);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-low);
+}
+
+.mecc-team-tray-inner {
+  background-color: var(--mega-inner-bg);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-container) - var(--spacing-1));
 }
 
 .mecc-team-grid {
@@ -68,6 +85,23 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
   min-width: 0;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.mecc-team-grid > .astryx-clickable-card {
+  background-color: transparent !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease;
+}
+
+.mecc-team-grid > .astryx-clickable-card:hover,
+.mecc-team-grid > .astryx-clickable-card:focus-visible {
+  background-color: var(--mega-hover-bg) !important;
+}
+
+.mecc-team-grid > .astryx-clickable-card:hover .astryx-avatar-fallback {
+  border-color: var(--color-accent);
+  color: var(--color-text-accent);
 }
 
 .mecc-team-card-stack,
@@ -87,10 +121,22 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
 }
 
 @media (max-width: 767px) {
+  .mecc-team-tray-outer {
+    padding: var(--spacing-1);
+  }
+
+  .mecc-team-tray-inner {
+    padding: var(--spacing-2) !important;
+  }
+
   .mecc-team-grid {
     --x-gridTemplateColumns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: var(--spacing-3) !important;
+    gap: var(--spacing-2) !important;
+  }
+
+  .mecc-team-grid > .astryx-clickable-card {
+    padding: var(--spacing-3) !important;
   }
 
   .mecc-team-modal-grid {
@@ -111,6 +157,9 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
     height: auto !important;
     justify-content: flex-start !important;
     padding-inline-end: 0;
-    padding-block-start: 0;
+  }
+
+  .mecc-team-modal-right > p:first-child {
+    margin-block-start: 0;
   }
 }

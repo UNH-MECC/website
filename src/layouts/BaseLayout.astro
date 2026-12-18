@@ -344,7 +344,7 @@ const archiveYears = (await getCollection('archive'))
           background-image:
             linear-gradient(to right, var(--gutter-grid) 1px, transparent 1px),
             linear-gradient(to bottom, var(--gutter-grid) 1px, transparent 1px);
-          background-size: 28px 28px;
+          background-size: var(--gutter-grid-step, 28px) var(--gutter-grid-step, 28px);
           background-position: right top;
           background-repeat: repeat;
           -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
@@ -356,7 +356,7 @@ const archiveYears = (await getCollection('archive'))
           background-image:
             linear-gradient(to right, var(--gutter-grid) 1px, transparent 1px),
             linear-gradient(to bottom, var(--gutter-grid) 1px, transparent 1px);
-          background-size: 28px 28px;
+          background-size: var(--gutter-grid-step, 28px) var(--gutter-grid-step, 28px);
           background-position: left top;
           background-repeat: repeat;
           -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
@@ -577,17 +577,13 @@ const archiveYears = (await getCollection('archive'))
         min-height: 112px;
         max-height: 360px;
       }
-      :global(.astryx-avatar[data-avatar-mesh] .astryx-avatar-fallback) {
-        --color-neutral: oklch(var(--mecc-l0) var(--mecc-c) var(--mecc-h0));
-        --color-text-primary: var(--color-on-dark);
-        background-image:
-          radial-gradient(circle at var(--mecc-x1) var(--mecc-y1), oklch(var(--mecc-l1) var(--mecc-c) var(--mecc-h1)) 0%, transparent 66%),
-          radial-gradient(circle at var(--mecc-x2) var(--mecc-y2), oklch(var(--mecc-l2) var(--mecc-c) var(--mecc-h2)) 0%, transparent 68%),
-          radial-gradient(circle at var(--mecc-x3) var(--mecc-y3), oklch(var(--mecc-l3) var(--mecc-c) var(--mecc-h3)) 0%, transparent 64%),
-          radial-gradient(circle at var(--mecc-x4) var(--mecc-y4), oklch(var(--mecc-l4) var(--mecc-c) var(--mecc-h4)) 0%, transparent 72%);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      :global(.astryx-avatar .astryx-avatar-fallback) {
+        --color-neutral: transparent;
+        border: 1px solid var(--color-border-emphasized);
         border-radius: inherit;
-        box-shadow: inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14));
+        letter-spacing: 0.04em;
+        font-weight: 500;
+        transition: border-color 140ms ease, color 140ms ease;
       }
       :global(.astryx-card[data-carousel-mesh]) {
         --color-text-primary: var(--color-on-dark);
