@@ -1,30 +1,57 @@
 import { useEffect, useRef, type JSX } from 'react';
-import { VStack } from '@astryxdesign/core/VStack';
 import '../styles/spotlight.css';
 
 interface TrailStamp {
-  x: number;
-  y: number;
+  frameX: number;
+  frameY: number;
   createdAt: number;
 }
 
-const TRAIL_STAMP_COUNT = 28;
-const STAMP_LIFETIME_MS = 1500;
-const MIN_STAMP_DISTANCE_SQ = 16 * 16;
-const MIN_STAMP_INTERVAL_MS = 28;
+const STAMP_LIFETIME_MS = 1800;
+const MIN_STAMP_DISTANCE = 18;
+const MIN_STAMP_DISTANCE_SQ = MIN_STAMP_DISTANCE * MIN_STAMP_DISTANCE;
+const MAX_STAMP_STEP = 28;
+const MAX_INTERPOLATE_DISTANCE = 480;
+const MAX_INTERPOLATED_STAMPS = 10;
+const MAX_STAMPS = 400;
+const GRID_STEP = 28;
+const FALLBACK_GRID_SPOT_COLOR = 'rgba(255, 255, 255, 0.11)';
+
+function readGridSpotColor(): string {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue('--gutter-grid-spot')
+    .trim();
+  return value || FALLBACK_GRID_SPOT_COLOR;
+}
+
+function clearCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
+  if (canvas.width === 0 || canvas.height === 0) {
+    return;
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+}
 
 /**
- * Renders the React-managed left and right gutter grid spotlight layers with a
- * motion-only 1.5s time-decayed trail along the grid lines.
+ * Renders the React-managed left and right canvas gutter grid spotlight layers
+ * with a motion-only 1.8s time-decayed trail along the grid lines.
  */
 export function GridSpotlight(): JSX.Element | null {
-  const leftRef = useRef<HTMLElement | null>(null);
-  const rightRef = useRef<HTMLElement | null>(null);
+  const leftRef = useRef<HTMLCanvasElement | null>(null);
+  const rightRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    const leftEl = leftRef.current;
-    const rightEl = rightRef.current;
-    if (!leftEl || !rightEl) {
+    const leftCanvas = leftRef.current;
+    const rightCanvas = rightRef.current;
+    if (!leftCanvas || !rightCanvas) {
+      return;
+    }
+
+    const leftCtx = leftCanvas.getContext('2d');
+    const rightCtx = rightCanvas.getContext('2d');
+    if (!leftCtx || !rightCtx) {
       return;
     }
 
@@ -32,10 +59,17 @@ export function GridSpotlight(): JSX.Element | null {
     const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
     const desktopWidthQuery = window.matchMedia('(min-width: 1120px)');
 
-    const setOpacity = (value: '0' | '1') => {
-      leftEl.style.setProperty('--trail-opacity', value);
-      rightEl.style.setProperty('--trail-opacity', value);
-    };
+    let gridSpotColor = readGridSpotColor();
+    const themeObserver = new MutationObserver(() => {
+      gridSpotColor = readGridSpotColor();
+      if (!isSpotlightDisabled() && stamps.length > 0) {
+        scheduleTick();
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
 
     let rafId = 0;
     let listenersAttached = false;
@@ -45,6 +79,9 @@ export function GridSpotlight(): JSX.Element | null {
     let lastStampTime = -Infinity;
     const stamps: TrailStamp[] = [];
 
+    const getFrame = () =>
+      leftCanvas.closest<HTMLElement>('.mecc-main-frame') ?? leftCanvas.parentElement;
+
     const cancelPendingFrame = () => {
       if (rafId) {
         window.cancelAnimationFrame(rafId);
@@ -52,42 +89,13 @@ export function GridSpotlight(): JSX.Element | null {
       }
     };
 
-    const setSlotAlpha = (slot: number, alpha: number) => {
-      const value = alpha.toFixed(3);
-      leftEl.style.setProperty(`--ta${slot}`, value);
-      rightEl.style.setProperty(`--ta${slot}`, value);
-    };
-
-    const setSlotPosition = (
-      slot: number,
-      x: number,
-      y: number,
-      rectLeft: number,
-      rectTop: number,
-      rightStart: number
-    ) => {
-      const ty = `${y - rectTop}px`;
-      leftEl.style.setProperty(`--lx${slot}`, `${x - rectLeft}px`);
-      leftEl.style.setProperty(`--ty${slot}`, ty);
-      rightEl.style.setProperty(`--rx${slot}`, `${x - rightStart}px`);
-      rightEl.style.setProperty(`--ty${slot}`, ty);
-    };
-
-    const setSlotRadius = (slot: number, radiusPx: number) => {
-      const value = `${radiusPx.toFixed(1)}px`;
-      leftEl.style.setProperty(`--tr${slot}`, value);
-      rightEl.style.setProperty(`--tr${slot}`, value);
-    };
-
     const clearAllImmediately = () => {
       needsEntryStamp = true;
       lastStampTime = -Infinity;
       stamps.length = 0;
       cancelPendingFrame();
-      setOpacity('0');
-      for (let slot = 0; slot < TRAIL_STAMP_COUNT; slot += 1) {
-        setSlotAlpha(slot, 0);
-      }
+      clearCanvas(leftCanvas, leftCtx);
+      clearCanvas(rightCanvas, rightCtx);
     };
 
     const isSpotlightDisabled = () =>
@@ -95,19 +103,124 @@ export function GridSpotlight(): JSX.Element | null {
       coarsePointerQuery.matches ||
       !desktopWidthQuery.matches;
 
-    const tick = (now: number) => {
-      rafId = 0;
-      if (isSpotlightDisabled() || !leftEl.isConnected || !rightEl.isConnected) {
+    const renderGutter = (
+      canvas: HTMLCanvasElement,
+      ctx: CanvasRenderingContext2D,
+      dpr: number,
+      clipTop: number,
+      clipBottom: number,
+      frameTop: number,
+      xOffset: number,
+      isLeft: boolean,
+      now: number
+    ) => {
+      const canvasRect = canvas.getBoundingClientRect();
+      const gutterWidth = canvasRect.width;
+      const gutterHeight = canvasRect.height;
+      if (gutterWidth <= 0 || gutterHeight <= 0 || clipBottom <= clipTop) {
         return;
       }
 
-      const frame =
-        leftEl.closest<HTMLElement>('.mecc-main-frame') ?? leftEl.parentElement;
+      const targetWidth = Math.round(gutterWidth * dpr);
+      const targetHeight = Math.round(gutterHeight * dpr);
+      if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+      }
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.beginPath();
+      ctx.rect(0, clipTop, gutterWidth, clipBottom - clipTop);
+      ctx.clip();
+      ctx.globalCompositeOperation = 'source-over';
+
+      let drewStamp = false;
+      for (const stamp of stamps) {
+        const age = Math.max(0, now - stamp.createdAt);
+        const progress = Math.min(1, age / STAMP_LIFETIME_MS);
+        const timeLife = 1 - progress;
+        const alpha = 0.62 * Math.exp(-3.0 * progress) * timeLife;
+        const radius = 165 * (0.4 + 0.6 * Math.pow(timeLife, 1.4));
+
+        if (alpha <= 0 || radius <= 0) {
+          continue;
+        }
+
+        const localX = stamp.frameX - xOffset;
+        const localY = stamp.frameY + frameTop;
+
+        if (
+          localX + radius < 0 ||
+          localX - radius > gutterWidth ||
+          localY + radius < clipTop ||
+          localY - radius > clipBottom
+        ) {
+          continue;
+        }
+
+        const gradient = ctx.createRadialGradient(
+          localX,
+          localY,
+          0,
+          localX,
+          localY,
+          radius
+        );
+        gradient.addColorStop(0, `rgba(0, 0, 0, ${alpha})`);
+        gradient.addColorStop(0.72, 'rgba(0, 0, 0, 0)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(localX - radius, localY - radius, radius * 2, radius * 2);
+        drewStamp = true;
+      }
+
+      if (drewStamp) {
+        // Combine all grid lines into one path so source-in clips them to the
+        // radial masks in a single pass without darkening intersections.
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.fillStyle = gridSpotColor;
+        ctx.beginPath();
+
+        if (isLeft) {
+          for (let x = gutterWidth - GRID_STEP; x >= 0; x -= GRID_STEP) {
+            ctx.rect(x, clipTop, 1, clipBottom - clipTop);
+          }
+        } else {
+          for (let x = 0; x < gutterWidth; x += GRID_STEP) {
+            ctx.rect(x, clipTop, 1, clipBottom - clipTop);
+          }
+        }
+
+        const firstY =
+          frameTop + Math.floor((clipTop - frameTop) / GRID_STEP) * GRID_STEP;
+        for (let y = firstY; y <= clipBottom; y += GRID_STEP) {
+          ctx.rect(0, y, gutterWidth, 1);
+        }
+
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (
+        isSpotlightDisabled() ||
+        !leftCanvas.isConnected ||
+        !rightCanvas.isConnected
+      ) {
+        return;
+      }
+
+      const frame = getFrame();
       if (!frame || !frame.isConnected) {
         return;
       }
 
-      // Drop stamps older than the 1.5s decay window (newest are at index 0).
+      // Drop stamps older than the 1.8s decay window (newest are at index 0).
       while (
         stamps.length > 0 &&
         now - stamps[stamps.length - 1].createdAt >= STAMP_LIFETIME_MS
@@ -115,36 +228,46 @@ export function GridSpotlight(): JSX.Element | null {
         stamps.pop();
       }
 
+      clearCanvas(leftCanvas, leftCtx);
+      clearCanvas(rightCanvas, rightCtx);
+
+      if (stamps.length === 0) {
+        return;
+      }
+
       const rect = frame.getBoundingClientRect();
-      const rightStart = rect.left + rect.width / 2 + 520;
+      const clipTop = Math.max(0, rect.top);
+      const clipBottom = Math.min(window.innerHeight, rect.bottom);
 
-      for (let i = 0; i < TRAIL_STAMP_COUNT; i += 1) {
-        const stamp = stamps[i];
-        if (!stamp) {
-          setSlotAlpha(i, 0);
-          continue;
-        }
+      if (clipBottom > clipTop) {
+        const dpr = window.devicePixelRatio || 1;
+        const rightStartOffset = rect.width / 2 + 520;
 
-        const age = Math.max(0, now - stamp.createdAt);
-        const timeLife = Math.max(0, 1 - age / STAMP_LIFETIME_MS);
-        const tailFade =
-          i >= TRAIL_STAMP_COUNT - 10
-            ? (TRAIL_STAMP_COUNT - i) / 10
-            : 1;
-        const life = timeLife * tailFade;
-        const alpha = Math.pow(life, 2.4) * 0.68;
-        const radius = 165 * Math.pow(life, 1.9);
-
-        setSlotPosition(i, stamp.x, stamp.y, rect.left, rect.top, rightStart);
-        setSlotRadius(i, radius);
-        setSlotAlpha(i, alpha);
+        renderGutter(
+          leftCanvas,
+          leftCtx,
+          dpr,
+          clipTop,
+          clipBottom,
+          rect.top,
+          0,
+          true,
+          now
+        );
+        renderGutter(
+          rightCanvas,
+          rightCtx,
+          dpr,
+          clipTop,
+          clipBottom,
+          rect.top,
+          rightStartOffset,
+          false,
+          now
+        );
       }
 
-      if (stamps.length > 0) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        setOpacity('0');
-      }
+      rafId = window.requestAnimationFrame(tick);
     };
 
     const scheduleTick = () => {
@@ -158,38 +281,76 @@ export function GridSpotlight(): JSX.Element | null {
         return;
       }
 
-      const now = performance.now();
-      const x = event.clientX;
-      const y = event.clientY;
-      const dx = x - lastStampX;
-      const dy = y - lastStampY;
-
-      if (
-        !needsEntryStamp &&
-        (dx * dx + dy * dy < MIN_STAMP_DISTANCE_SQ ||
-          now - lastStampTime < MIN_STAMP_INTERVAL_MS)
-      ) {
+      const frame = getFrame();
+      if (!frame || !frame.isConnected) {
         return;
       }
 
-      needsEntryStamp = false;
-      lastStampX = x;
-      lastStampY = y;
-      lastStampTime = now;
-      stamps.unshift({ x, y, createdAt: now });
-      if (stamps.length > TRAIL_STAMP_COUNT) {
-        stamps.length = TRAIL_STAMP_COUNT;
+      const rect = frame.getBoundingClientRect();
+      const now = performance.now();
+      const samples =
+        typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
+      const pointerSamples = samples.length > 0 ? samples : [event];
+      let addedStamp = false;
+
+      for (const sample of pointerSamples) {
+        const frameX = sample.clientX - rect.left;
+        const frameY = sample.clientY - rect.top;
+
+        if (needsEntryStamp) {
+          stamps.unshift({ frameX, frameY, createdAt: now });
+          needsEntryStamp = false;
+          lastStampX = frameX;
+          lastStampY = frameY;
+          lastStampTime = now;
+          addedStamp = true;
+          continue;
+        }
+
+        const dx = frameX - lastStampX;
+        const dy = frameY - lastStampY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < MIN_STAMP_DISTANCE_SQ) {
+          continue;
+        }
+
+        const dist = Math.sqrt(distSq);
+        if (dist > MAX_STAMP_STEP && dist <= MAX_INTERPOLATE_DISTANCE) {
+          const steps = Math.min(MAX_INTERPOLATED_STAMPS, Math.ceil(dist / MAX_STAMP_STEP));
+          const span = Number.isFinite(lastStampTime)
+            ? Math.min(Math.max(0, now - lastStampTime), 48)
+            : 0;
+          const startTime = now - span;
+          for (let s = 1; s <= steps; s += 1) {
+            const ix = lastStampX + (dx * s) / steps;
+            const iy = lastStampY + (dy * s) / steps;
+            const it = startTime + (span * s) / steps;
+            stamps.unshift({ frameX: ix, frameY: iy, createdAt: it });
+          }
+        } else {
+          stamps.unshift({ frameX, frameY, createdAt: now });
+        }
+
+        lastStampX = frameX;
+        lastStampY = frameY;
+        lastStampTime = now;
+        addedStamp = true;
       }
 
-      setOpacity('1');
+      if (!addedStamp) {
+        return;
+      }
+
+      if (stamps.length > MAX_STAMPS) {
+        stamps.length = MAX_STAMPS;
+      }
+
       scheduleTick();
     };
 
     const handlePointerExit = () => {
       needsEntryStamp = true;
-      if (stamps.length === 0) {
-        setOpacity('0');
-      }
     };
 
     const handleViewportChange = () => {
@@ -233,9 +394,7 @@ export function GridSpotlight(): JSX.Element | null {
       }
     };
 
-    if (isSpotlightDisabled()) {
-      setOpacity('0');
-    } else {
+    if (!isSpotlightDisabled()) {
       attachInteractionListeners();
     }
 
@@ -246,6 +405,7 @@ export function GridSpotlight(): JSX.Element | null {
     return () => {
       cancelPendingFrame();
       detachInteractionListeners();
+      themeObserver.disconnect();
       reducedMotionQuery.removeEventListener('change', handlePreferenceChange);
       coarsePointerQuery.removeEventListener('change', handlePreferenceChange);
       desktopWidthQuery.removeEventListener('change', handlePreferenceChange);
@@ -254,15 +414,13 @@ export function GridSpotlight(): JSX.Element | null {
 
   return (
     <>
-      <VStack
+      <canvas
         ref={leftRef}
-        gap={0}
         className="mecc-grid-trail mecc-grid-trail-left"
         aria-hidden="true"
       />
-      <VStack
+      <canvas
         ref={rightRef}
-        gap={0}
         className="mecc-grid-trail mecc-grid-trail-right"
         aria-hidden="true"
       />

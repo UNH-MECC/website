@@ -8,6 +8,7 @@ import "@astryxdesign/theme-neutral/theme.css";
 import "@astryxdesign/theme-neutral/fonts.css";
 import {meccDarkTheme as _astryxTheme1} from "./themes/mecc-dark/mecc-dark.js";
 import "./themes/mecc-dark/mecc-dark.css";
+import "./themes/mecc-dark/mecc-dark.fonts.css";
 
 export const themes = {
   "neutral": _astryxTheme0,

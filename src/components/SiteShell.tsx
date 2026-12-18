@@ -247,16 +247,19 @@ export function SiteShell({
       return;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const desktopQuery = window.matchMedia('(min-width: 768px)');
     if (desktopQuery.matches) {
       closeMobileMenu();
-      return () => {
-        document.body.style.overflow = previousOverflow;
-      };
+      return;
     }
+
+    const scrollY = window.scrollY;
+    const previousBodyTop = document.body.style.top;
+    const html = document.documentElement;
+
+    html.dataset.mobileMenuOpen = 'true';
+    document.body.style.top = scrollY > 0 ? `-${scrollY}px` : '0px';
+    syncMobileDrawerTop();
 
     const handleViewportChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -275,11 +278,18 @@ export function SiteShell({
     window.addEventListener('keydown', handleDrawerKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      delete html.dataset.mobileMenuOpen;
+      document.body.style.top = previousBodyTop;
+      if (scrollY > 0) {
+        const previousScrollBehavior = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        window.scrollTo(0, scrollY);
+        html.style.scrollBehavior = previousScrollBehavior;
+      }
       desktopQuery.removeEventListener('change', handleViewportChange);
       window.removeEventListener('keydown', handleDrawerKeyDown);
     };
-  }, [isMobileMenuOpen, closeMobileMenu]);
+  }, [isMobileMenuOpen, closeMobileMenu, syncMobileDrawerTop]);
 
   const isArchive =
     activePath === '/archive' ||
