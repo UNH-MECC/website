@@ -74,6 +74,7 @@ export function SiteShell({
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const isSocialPinnedRef = useRef(false);
+  const wasMegaOpenRef = useRef(false);
   const measureRef = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLElement | null>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -184,7 +185,17 @@ export function SiteShell({
       innerEl.style.setProperty('--mega-height', `${measureEl.offsetHeight}px`);
     };
 
-    syncHeight();
+    const isOpeningFromClosed = activeMenu !== null && !wasMegaOpenRef.current;
+    wasMegaOpenRef.current = activeMenu !== null;
+
+    if (isOpeningFromClosed) {
+      innerEl.style.transition = 'none';
+      syncHeight();
+      void innerEl.offsetHeight;
+      innerEl.style.transition = '';
+    } else {
+      syncHeight();
+    }
 
     if (typeof ResizeObserver === 'undefined') {
       return;
@@ -445,7 +456,7 @@ export function SiteShell({
                             padding={4}
                           >
                             <HStack gap={3} vAlign="center" height="100%">
-                              <Icon icon="calendar" size="md" color="secondary" />
+                              <Icon icon="calendar" size="md" color="blue" />
                               <VStack gap={0.5}>
                                 <Text type="label">{entry.year}</Text>
                                 <Text type="supporting" color="secondary">
@@ -468,7 +479,7 @@ export function SiteShell({
                           </VStack>
                           <Button
                             label="Open Explorer"
-                            variant="secondary"
+                            variant="primary"
                             size="sm"
                             href="/archive"
                           />
@@ -485,7 +496,7 @@ export function SiteShell({
                       padding={4}
                     >
                       <HStack gap={3} vAlign="center">
-                        <Icon icon="social:github" size="md" color="secondary" />
+                        <Icon icon="social:github" size="md" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">GitHub</Text>
                           <Text type="supporting" color="secondary">
@@ -501,7 +512,7 @@ export function SiteShell({
                       padding={4}
                     >
                       <HStack gap={3} vAlign="center">
-                        <Icon icon="social:instagram" size="md" color="secondary" />
+                        <Icon icon="social:instagram" size="md" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">Instagram</Text>
                           <Text type="supporting" color="secondary">
@@ -587,7 +598,7 @@ export function SiteShell({
                       onClick={closeMobileMenu}
                     >
                       <HStack gap={3} vAlign="center">
-                        <Icon icon="calendar" size="sm" color="secondary" />
+                        <Icon icon="calendar" size="sm" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">{entry.year}</Text>
                           <Text type="supporting" color="secondary">
@@ -616,7 +627,7 @@ export function SiteShell({
                     onClick={closeMobileMenu}
                   >
                     <HStack gap={3} vAlign="center">
-                      <Icon icon="social:github" size="sm" color="secondary" />
+                      <Icon icon="social:github" size="sm" color="blue" />
                       <VStack gap={0.5}>
                         <Text type="label">GitHub</Text>
                         <Text type="supporting" color="secondary">
@@ -633,7 +644,7 @@ export function SiteShell({
                     onClick={closeMobileMenu}
                   >
                     <HStack gap={3} vAlign="center">
-                      <Icon icon="social:instagram" size="sm" color="secondary" />
+                      <Icon icon="social:instagram" size="sm" color="blue" />
                       <VStack gap={0.5}>
                         <Text type="label">Instagram</Text>
                         <Text type="supporting" color="secondary">
