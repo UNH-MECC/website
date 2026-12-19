@@ -59,11 +59,11 @@ export function HomePage({ members }: HomePageProps) {
       <Section
         variant="transparent"
         padding={8}
-        dividers={['start', 'end', 'bottom']}
+        dividers={['bottom']}
         className="mecc-page-section"
       >
         <VStack gap={3}>
-          <Heading level={1} type="display-1" className="archive-serif-title">
+          <Heading level={1} type="display-1" className="mecc-hero-title">
             2027 UNH MECC
           </Heading>
         </VStack>
@@ -72,7 +72,7 @@ export function HomePage({ members }: HomePageProps) {
       <Section
         variant="transparent"
         padding={8}
-        dividers={['start', 'end', 'bottom']}
+        dividers={['bottom']}
         className="mecc-page-section"
       >
         <Carousel
@@ -124,7 +124,7 @@ export function HomePage({ members }: HomePageProps) {
       <Section
         variant="transparent"
         padding={8}
-        dividers={['start', 'end', 'bottom']}
+        dividers={['bottom']}
         className="mecc-page-section"
       >
         <VStack gap={5}>
@@ -132,14 +132,13 @@ export function HomePage({ members }: HomePageProps) {
             Team
           </Heading>
 
-          <VStack className="mecc-team-tray-outer" gap={0}>
-            <VStack className="mecc-team-tray-inner" padding={3} gap={0}>
-              <Grid
-                columns={{ minWidth: 220, max: 4 }}
-                gap={3}
-                align="stretch"
-                className="mecc-team-grid"
-              >
+          <VStack className="mecc-team-panel" padding={2} gap={0}>
+            <Grid
+              columns={{ minWidth: 220, max: 4 }}
+              gap={2}
+              align="stretch"
+              className="mecc-team-grid"
+            >
                 {members.map((member, index) => (
                   <ClickableCard
                     key={member.name}
@@ -163,6 +162,7 @@ export function HomePage({ members }: HomePageProps) {
                       name={member.name}
                       size="lg"
                       shape="rounded"
+                      tooltip={false}
                     />
                   )}
 
@@ -193,7 +193,6 @@ export function HomePage({ members }: HomePageProps) {
               </ClickableCard>
             ))}
               </Grid>
-            </VStack>
           </VStack>
         </VStack>
       </Section>
@@ -202,7 +201,6 @@ export function HomePage({ members }: HomePageProps) {
         <Section
           variant="transparent"
           padding={8}
-          dividers={['start', 'end']}
           height="100%"
           className="mecc-page-section"
         >

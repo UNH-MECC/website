@@ -1,13 +1,16 @@
 dialog.astryx-dialog.mecc-team-dialog {
-  background-color: var(--mega-outer-bg) !important;
-  padding: var(--spacing-1-5) !important;
-  border: 1px solid var(--mega-outer-border) !important;
+  background-color: var(--floating-nav-bg) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  padding: 0 !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: var(--radius-container) !important;
-  box-shadow: var(--shadow-med) !important;
+  box-shadow: var(--floating-nav-shadow) !important;
   overflow: hidden;
 }
 
 dialog.astryx-dialog.mecc-team-dialog::backdrop {
+  background-color: light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.36)) !important;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -21,10 +24,107 @@ dialog.astryx-dialog.mecc-team-dialog > div {
   flex: 1 1 auto;
   min-height: 0;
   max-height: 100%;
-  background-color: var(--mega-inner-bg);
-  border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius-container) - var(--spacing-1));
+  height: var(--modal-height, auto);
   overflow: hidden;
+  transition: height 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.mecc-team-modal-inner[data-overflowing="false"] .astryx-layout,
+.mecc-team-modal-inner[data-overflowing="false"] .astryx-layout > div,
+.mecc-team-modal-inner[data-overflowing="false"] .astryx-layout > div > div,
+.mecc-team-modal-inner[data-overflowing="false"] .astryx-layout > div > div > div,
+.mecc-team-modal-inner[data-overflowing="false"] .astryx-layout-content,
+.mecc-team-modal-inner[data-overflowing="false"] .mecc-team-modal-grid {
+  height: 100%;
+}
+
+.mecc-team-modal-inner[data-overflowing="false"] .mecc-team-modal-grid {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.mecc-team-modal-left {
+  align-self: start;
+}
+
+.mecc-team-modal-inner[data-overflowing="false"] .astryx-layout-content {
+  overflow-y: hidden !important;
+}
+
+@keyframes mecc-team-modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mecc-team-modal-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes mecc-team-modal-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mecc-team-modal-content {
+  animation: mecc-team-modal-fade 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.mecc-team-modal-inner[data-swipe-dir="next"] .mecc-team-modal-content {
+  animation-name: mecc-team-modal-slide-next;
+}
+
+.mecc-team-modal-inner[data-swipe-dir="prev"] .mecc-team-modal-content {
+  animation-name: mecc-team-modal-slide-prev;
+}
+
+.mecc-team-modal-social-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 0s linear 160ms;
+}
+
+.mecc-team-modal-social-btn[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 160ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mecc-team-modal-inner {
+    transition-duration: 0ms;
+  }
+
+  .mecc-team-modal-content {
+    animation: none;
+  }
+
+  .mecc-team-modal-social-btn,
+  .mecc-team-modal-social-btn[data-visible="true"] {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
 }
 
 dialog.astryx-dialog.mecc-team-dialog:focus,
@@ -54,6 +154,7 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
 
 .mecc-team-modal-right {
   align-self: stretch;
+  min-height: 0;
   padding-inline-end: var(--spacing-8);
 }
 
@@ -61,18 +162,10 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
   margin-block-start: -0.15em;
 }
 
-.mecc-team-tray-outer {
-  background-color: var(--mega-outer-bg);
-  padding: var(--spacing-1-5);
-  border: 1px solid var(--mega-outer-border);
-  border-radius: var(--radius-container);
-  box-shadow: var(--shadow-low);
-}
-
-.mecc-team-tray-inner {
-  background-color: var(--mega-inner-bg);
+.mecc-team-panel {
+  background-color: var(--page-bg);
   border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius-container) - var(--spacing-1));
+  border-radius: var(--radius-container);
 }
 
 .mecc-team-grid {
@@ -89,7 +182,7 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
 
 .mecc-team-grid > .astryx-clickable-card {
   background-color: transparent !important;
-  border: 1px solid var(--color-border) !important;
+  border: none !important;
   box-shadow: none !important;
   transition: background-color 140ms ease;
 }
@@ -121,11 +214,7 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
 }
 
 @media (max-width: 767px) {
-  .mecc-team-tray-outer {
-    padding: var(--spacing-1);
-  }
-
-  .mecc-team-tray-inner {
+  .mecc-team-panel {
     padding: var(--spacing-2) !important;
   }
 
@@ -137,6 +226,11 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
 
   .mecc-team-grid > .astryx-clickable-card {
     padding: var(--spacing-3) !important;
+  }
+
+  .mecc-team-modal-inner[data-overflowing="false"] .mecc-team-modal-grid {
+    height: auto;
+    grid-template-rows: auto;
   }
 
   .mecc-team-modal-grid {

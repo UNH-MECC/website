@@ -57,21 +57,20 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
     <Section
       variant="transparent"
       padding={8}
-      dividers={hasDetails ? ['start', 'end', 'bottom'] : ['start', 'end']}
+      dividers={hasDetails ? ['bottom'] : undefined}
       height={hasDetails ? undefined : '100%'}
       className="mecc-page-section"
     >
       <VStack gap={5}>
         <Heading level={2}>Team</Heading>
 
-        <VStack className="mecc-team-tray-outer" gap={0}>
-          <VStack className="mecc-team-tray-inner" padding={3} gap={0}>
-            <Grid
-              columns={{ minWidth: 200, max: 4 }}
-              gap={3}
-              align="stretch"
-              className="mecc-team-grid"
-            >
+        <VStack className="mecc-team-panel" padding={2} gap={0}>
+          <Grid
+            columns={{ minWidth: 200, max: 4 }}
+            gap={2}
+            align="stretch"
+            className="mecc-team-grid"
+          >
               {project.members.map((member, index) => (
                 <ClickableCard
                   key={member.name}
@@ -95,6 +94,7 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
                     name={member.name}
                     size="lg"
                     shape="rounded"
+                    tooltip={false}
                   />
                 )}
 
@@ -125,7 +125,6 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
             </ClickableCard>
           ))}
             </Grid>
-          </VStack>
         </VStack>
       </VStack>
     </Section>
@@ -136,11 +135,11 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
       <Section
         variant="transparent"
         padding={8}
-        dividers={['start', 'end', 'bottom']}
+        dividers={['bottom']}
         className="mecc-page-section"
       >
         <VStack gap={3}>
-          <Heading level={1} type="display-1" className="archive-serif-title">
+          <Heading level={1} type="display-1" className="mecc-hero-title">
             {heroTitle}
           </Heading>
         </VStack>
@@ -149,7 +148,7 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
       <Section
         variant="transparent"
         padding={8}
-        dividers={['start', 'end', 'bottom']}
+        dividers={['bottom']}
         className="mecc-page-section"
       >
         {galleryImages.length > 0 ? (
@@ -207,7 +206,6 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
           <Section
             variant="transparent"
             padding={8}
-            dividers={['start', 'end']}
             height="100%"
             className="mecc-page-section"
           >
@@ -226,7 +224,6 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
           <Section
             variant="transparent"
             padding={8}
-            dividers={['start', 'end']}
             height="100%"
             className="mecc-page-section"
           />
