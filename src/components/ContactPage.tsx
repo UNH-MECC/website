@@ -45,7 +45,9 @@ export function ContactPage() {
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [shakeTick, setShakeTick] = useState(0);
   const [feedback, setFeedback] = useState<SubmissionFeedback | null>(null);
+  const shakeVariant = shakeTick % 2 === 0 ? 'a' : 'b';
 
   function clearFieldError(field: keyof FormErrors) {
     setErrors((prev) => {
@@ -80,6 +82,7 @@ export function ContactPage() {
     const nextErrors = validateForm();
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setShakeTick((prev) => prev + 1);
       setFeedback(null);
       return;
     }
@@ -229,7 +232,9 @@ export function ContactPage() {
                       }}
                       isRequired
                       autoComplete="name"
-                      status={errors.fullName ? { type: 'error' } : undefined}
+                      data-field-error={errors.fullName ? 'true' : undefined}
+                      data-shake={errors.fullName ? shakeVariant : undefined}
+                      aria-invalid={Boolean(errors.fullName) || undefined}
                     />
                     <TextInput
                       label="Email"
@@ -242,7 +247,9 @@ export function ContactPage() {
                       }}
                       isRequired
                       autoComplete="email"
-                      status={errors.email ? { type: 'error' } : undefined}
+                      data-field-error={errors.email ? 'true' : undefined}
+                      data-shake={errors.email ? shakeVariant : undefined}
+                      aria-invalid={Boolean(errors.email) || undefined}
                     />
                   </Grid>
 
@@ -277,7 +284,10 @@ export function ContactPage() {
                     }}
                     isRequired
                     placement="below"
-                    status={errors.topic ? { type: 'error' } : undefined}
+                    data-empty={!topic ? 'true' : undefined}
+                    data-field-error={errors.topic ? 'true' : undefined}
+                    data-shake={errors.topic ? shakeVariant : undefined}
+                    aria-invalid={Boolean(errors.topic) || undefined}
                   />
 
                   <TextArea
@@ -290,7 +300,9 @@ export function ContactPage() {
                     }}
                     rows={5}
                     isRequired
-                    status={errors.message ? { type: 'error' } : undefined}
+                    data-field-error={errors.message ? 'true' : undefined}
+                    data-shake={errors.message ? shakeVariant : undefined}
+                    aria-invalid={Boolean(errors.message) || undefined}
                   />
 
                   <HStack gap={3} vAlign="center" className="mecc-contact-actions">

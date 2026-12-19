@@ -500,6 +500,12 @@ const archiveYears = (await getCollection('archive'))
         :global(.mecc-mega-content) {
           animation: none;
         }
+        :global(.mecc-contact-card [data-shake]),
+        :global(.mecc-contact-card .astryx-text-input:has([data-shake])),
+        :global(.mecc-contact-card .astryx-text-area:has([data-shake])),
+        :global(.mecc-contact-card .astryx-selector:has([data-shake])) {
+          animation: none !important;
+        }
         :global(.astryx-app-shell-header .astryx-top-nav-item .astryx-icon),
         :global(.mecc-floating-nav),
         :global(.mecc-floating-nav .astryx-top-nav-item .astryx-icon),
@@ -694,11 +700,85 @@ const archiveYears = (await getCollection('archive'))
         border: none !important;
         box-shadow: none !important;
       }
+      :global(.mecc-contact-card .astryx-selector) {
+        min-height: var(--size-element-md) !important;
+      }
       :global(.mecc-contact-card input::placeholder),
       :global(.mecc-contact-card textarea::placeholder),
       :global(.mecc-contact-card [data-color="placeholder"]),
       :global(.mecc-contact-card [data-placeholder]) {
         opacity: 0.45 !important;
+      }
+      :global(.mecc-contact-card [data-empty="true"] [role="combobox"]),
+      :global(.mecc-contact-card [data-empty="true"][role="combobox"]),
+      :global(.mecc-contact-card [data-empty="true"] [role="combobox"] *),
+      :global(.mecc-contact-card [data-empty="true"][role="combobox"] *) {
+        color: color-mix(in srgb, var(--color-text-secondary) 45%, transparent) !important;
+      }
+      :global(.mecc-contact-card input[data-field-error="true"]::placeholder),
+      :global(.mecc-contact-card textarea[data-field-error="true"]::placeholder),
+      :global(.mecc-contact-card [data-field-error="true"] input::placeholder),
+      :global(.mecc-contact-card [data-field-error="true"] textarea::placeholder),
+      :global(.mecc-contact-card [data-field-error="true"][data-empty="true"] [role="combobox"]),
+      :global(.mecc-contact-card [data-field-error="true"][data-empty="true"][role="combobox"]),
+      :global(.mecc-contact-card [data-field-error="true"][data-empty="true"] [role="combobox"] *),
+      :global(.mecc-contact-card [data-field-error="true"][data-empty="true"][role="combobox"] *) {
+        color: var(--color-text-error) !important;
+        opacity: 1 !important;
+      }
+      :global(.mecc-contact-card input[data-field-error="true"]),
+      :global(.mecc-contact-card [data-field-error="true"] input) {
+        color: var(--color-text-error) !important;
+      }
+      @keyframes mecc-field-shake-a {
+        0%, 100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-5px);
+        }
+        40% {
+          transform: translateX(5px);
+        }
+        60% {
+          transform: translateX(-3px);
+        }
+        80% {
+          transform: translateX(3px);
+        }
+      }
+      @keyframes mecc-field-shake-b {
+        0%, 100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-5px);
+        }
+        40% {
+          transform: translateX(5px);
+        }
+        60% {
+          transform: translateX(-3px);
+        }
+        80% {
+          transform: translateX(3px);
+        }
+      }
+      :global(.mecc-contact-card .astryx-text-input:has([data-shake="a"])),
+      :global(.mecc-contact-card .astryx-text-area:has([data-shake="a"])),
+      :global(.mecc-contact-card .astryx-selector:has([data-shake="a"])),
+      :global(.mecc-contact-card .astryx-text-input[data-shake="a"]),
+      :global(.mecc-contact-card .astryx-text-area[data-shake="a"]),
+      :global(.mecc-contact-card .astryx-selector[data-shake="a"]) {
+        animation: mecc-field-shake-a 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      }
+      :global(.mecc-contact-card .astryx-text-input:has([data-shake="b"])),
+      :global(.mecc-contact-card .astryx-text-area:has([data-shake="b"])),
+      :global(.mecc-contact-card .astryx-selector:has([data-shake="b"])),
+      :global(.mecc-contact-card .astryx-text-input[data-shake="b"]),
+      :global(.mecc-contact-card .astryx-text-area[data-shake="b"]),
+      :global(.mecc-contact-card .astryx-selector[data-shake="b"]) {
+        animation: mecc-field-shake-b 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
       }
     </style>
     <ClientRouter fallback="animate" />
