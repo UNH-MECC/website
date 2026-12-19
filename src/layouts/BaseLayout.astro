@@ -683,6 +683,23 @@ const archiveYears = (await getCollection('archive'))
           radial-gradient(circle at 78% 84%, oklch(0.58 0.2 262deg) 0%, transparent 64%),
           radial-gradient(circle at 20% 84%, oklch(0.64 0.17 176deg) 0%, transparent 70%);
       }
+      :global(.mecc-contact-card),
+      :global(.mecc-contact-card .astryx-text-input),
+      :global(.mecc-contact-card .astryx-text-area),
+      :global(.mecc-contact-card .astryx-selector),
+      :global(.mecc-contact-card input),
+      :global(.mecc-contact-card textarea),
+      :global(.mecc-contact-card button:not(.mecc-contact-submit)),
+      :global(.mecc-contact-card [role="combobox"]) {
+        border: none !important;
+        box-shadow: none !important;
+      }
+      :global(.mecc-contact-card input::placeholder),
+      :global(.mecc-contact-card textarea::placeholder),
+      :global(.mecc-contact-card [data-color="placeholder"]),
+      :global(.mecc-contact-card [data-placeholder]) {
+        opacity: 0.45 !important;
+      }
     </style>
     <ClientRouter fallback="animate" />
   </head>
