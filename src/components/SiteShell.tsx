@@ -30,7 +30,6 @@ import {
 } from '@astryxdesign/core/TopNav';
 import { VStack } from '@astryxdesign/core/VStack';
 import { defaultThemeSlug, themes } from '../astryx-themes';
-import { GridSpotlight } from './GridSpotlight';
 
 export interface SiteShellProps {
   activePath: string;
@@ -72,11 +71,13 @@ export function SiteShell({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileArchiveOpen, setIsMobileArchiveOpen] = useState(false);
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const isSocialPinnedRef = useRef(false);
   const wasMegaOpenRef = useRef(false);
   const measureRef = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLElement | null>(null);
+  const anchorRef = useRef<HTMLDivElement | null>(null);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const mobileDrawerRef = useRef<HTMLElement | null>(null);
 
@@ -189,10 +190,17 @@ export function SiteShell({
     wasMegaOpenRef.current = activeMenu !== null;
 
     if (isOpeningFromClosed) {
+      const anchorEl = anchorRef.current;
+      if (anchorEl) {
+        anchorEl.style.transitionProperty = 'opacity, transform';
+      }
       innerEl.style.transition = 'none';
       syncHeight();
       void innerEl.offsetHeight;
       innerEl.style.transition = '';
+      if (anchorEl) {
+        anchorEl.style.transitionProperty = '';
+      }
     } else {
       syncHeight();
     }
@@ -237,11 +245,17 @@ export function SiteShell({
       }
     };
 
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 64);
+      closeImmediately();
+    };
+
+    setIsScrolled(window.scrollY > 64);
     window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('scroll', closeImmediately, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('scroll', closeImmediately);
+      window.removeEventListener('scroll', handleScroll);
       window.clearTimeout(closeTimerRef.current);
     };
   }, [closeImmediately]);
@@ -432,30 +446,89 @@ export function SiteShell({
           />
         }
       >
+        <HStack
+          as="nav"
+          className="mecc-floating-nav"
+          data-visible={isScrolled ? 'true' : 'false'}
+          aria-label="Floating navigation"
+          aria-hidden={!isScrolled || undefined}
+          gap={1}
+          vAlign="center"
+        >
+          <HStack className="mecc-floating-nav-links" gap={1} vAlign="center">
+            <TopNavItem
+              label="Overview"
+              href="/"
+              isSelected={!isArchive && !isContact}
+              tabIndex={isScrolled ? undefined : -1}
+              onMouseEnter={closeImmediately}
+            />
+            <TopNavItem
+              label="Archive"
+              href="/archive"
+              isSelected={isArchive}
+              aria-expanded={activeMenu === 'archive'}
+              tabIndex={isScrolled ? undefined : -1}
+              onMouseEnter={() => openMenu('archive')}
+              onMouseLeave={scheduleClose}
+            >
+              <HStack gap={1} vAlign="center">
+                <Text type="label" color="inherit">Archive</Text>
+                <Icon icon="chevronDown" size="sm" color="inherit" />
+              </HStack>
+            </TopNavItem>
+            <TopNavItem
+              label="Social"
+              data-social-trigger=""
+              aria-expanded={activeMenu === 'social'}
+              tabIndex={isScrolled ? undefined : -1}
+              onClick={handleSocialClick}
+              onMouseEnter={() => openMenu('social')}
+              onMouseLeave={scheduleClose}
+            >
+              <HStack gap={1} vAlign="center">
+                <Text type="label" color="inherit">Social</Text>
+                <Icon icon="chevronDown" size="sm" color="inherit" />
+              </HStack>
+            </TopNavItem>
+          </HStack>
+          <Button
+            className="mecc-floating-contact"
+            label="Contact"
+            variant="primary"
+            size="sm"
+            href="/contact"
+            tabIndex={isScrolled ? undefined : -1}
+            onMouseEnter={closeImmediately}
+          />
+        </HStack>
         <Section
+          ref={anchorRef}
           variant="transparent"
           padding={0}
           className="mecc-mega-anchor"
           data-open={activeMenu ? 'true' : 'false'}
+          data-floating={isScrolled ? 'true' : 'false'}
+          data-menu={renderedMenu}
           aria-hidden={!activeMenu || undefined}
           onMouseEnter={() => window.clearTimeout(closeTimerRef.current)}
           onMouseLeave={scheduleClose}
         >
-          <VStack className="mecc-mega-outer" gap={0}>
-            <VStack ref={innerRef} className="mecc-mega-inner" gap={0}>
-              <VStack ref={measureRef} padding={3} gap={3}>
+          <VStack ref={innerRef} className="mecc-mega-panel" gap={0}>
+            <VStack ref={measureRef} padding={2} gap={2}>
+              <VStack key={renderedMenu} className="mecc-mega-content" gap={0}>
                 {renderedMenu === 'archive' ? (
-                  <HStack gap={3} vAlign="stretch" wrap="wrap">
+                  <HStack gap={2} vAlign="stretch" wrap="nowrap">
                     <StackItem size="fill">
-                      <Grid columns={2} gap={3} height="100%">
+                      <Grid columns={2} gap={2} height="100%">
                         {archiveYears.map((entry) => (
                           <ClickableCard
                             key={entry.year}
                             href={`/archive/${entry.year}`}
                             label={`Open ${entry.year}: ${entry.projectTitle}`}
-                            padding={4}
+                            padding={3}
                           >
-                            <HStack gap={3} vAlign="center" height="100%">
+                            <HStack gap={2} vAlign="center" height="100%">
                               <Icon icon="calendar" size="md" color="blue" />
                               <VStack gap={0.5}>
                                 <Text type="label">{entry.year}</Text>
@@ -469,7 +542,7 @@ export function SiteShell({
                       </Grid>
                     </StackItem>
                     <StackItem size="static">
-                      <Card padding={4} width={240} height="100%">
+                      <Card padding={3} width={208} height="100%">
                         <VStack gap={3} height="100%" vAlign="between">
                           <VStack gap={1}>
                             <Text type="label">Archive Explorer</Text>
@@ -488,14 +561,14 @@ export function SiteShell({
                     </StackItem>
                   </HStack>
                 ) : (
-                  <Grid columns={2} gap={3}>
+                  <Grid columns={2} gap={2}>
                     <ClickableCard
                       href="https://github.com/UNH-MECC"
                       target="_blank"
                       label="GitHub: Code & competition repositories"
-                      padding={4}
+                      padding={3}
                     >
-                      <HStack gap={3} vAlign="center">
+                      <HStack gap={2} vAlign="center">
                         <Icon icon="social:github" size="md" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">GitHub</Text>
@@ -509,9 +582,9 @@ export function SiteShell({
                       href="https://www.instagram.com/unhmecc"
                       target="_blank"
                       label="Instagram: Team updates & competition photos"
-                      padding={4}
+                      padding={3}
                     >
-                      <HStack gap={3} vAlign="center">
+                      <HStack gap={2} vAlign="center">
                         <Icon icon="social:instagram" size="md" color="blue" />
                         <VStack gap={0.5}>
                           <Text type="label">Instagram</Text>
@@ -667,9 +740,8 @@ export function SiteShell({
             />
           </VStack>
         </Section>
-        <VStack gap={0} minHeight="100vh" vAlign="between">
+        <VStack gap={0} vAlign="between" className="mecc-shell-body">
           <StackItem size="fill" as={HStack} className="mecc-main-frame">
-            <GridSpotlight />
             <Center
               axis="horizontal"
               paddingInline={6}
@@ -678,7 +750,7 @@ export function SiteShell({
             >
               <Section
                 variant="transparent"
-                maxWidth={1040}
+                maxWidth={1200}
                 width="100%"
                 height="100%"
                 padding={0}
@@ -688,7 +760,7 @@ export function SiteShell({
               </Section>
             </Center>
           </StackItem>
-          <Section variant="transparent" padding={0} dividers={['top']}>
+          <Section variant="transparent" padding={0}>
             <Center
               axis="horizontal"
               paddingInline={6}
@@ -697,10 +769,10 @@ export function SiteShell({
             >
               <Section
                 variant="transparent"
-                maxWidth={1040}
+                maxWidth={1200}
                 width="100%"
                 padding={6}
-                dividers={['start', 'end']}
+                dividers={['top']}
                 className="mecc-footer-section"
               >
                 <HStack

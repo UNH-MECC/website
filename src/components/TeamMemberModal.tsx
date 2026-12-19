@@ -1,4 +1,4 @@
-import { useEffect, useRef, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type TouchEvent } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Button } from '@astryxdesign/core/Button';
@@ -53,6 +53,9 @@ function formatAcademicSummary(
   return cleanMajor || formattedYear;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 export function TeamMemberModal({
   member,
   onClose,
@@ -61,7 +64,63 @@ export function TeamMemberModal({
 }: TeamMemberModalProps) {
   const isOpen = member !== null;
   const modalContainerRef = useRef<HTMLElement | null>(null);
+  const leftRef = useRef<HTMLElement | null>(null);
+  const bioRef = useRef<HTMLParagraphElement | null>(null);
+  const actionsRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const swipeDirRef = useRef<'next' | 'prev' | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      swipeDirRef.current = null;
+      return;
+    }
+
+    const modalEl = modalContainerRef.current;
+    if (!modalEl) return;
+
+    const syncHeight = () => {
+      const layoutContent = modalEl.querySelector<HTMLElement>('.astryx-layout-content');
+      const contentStyle = layoutContent ? window.getComputedStyle(layoutContent) : null;
+      const padY = contentStyle
+        ? (parseFloat(contentStyle.paddingTop) || 0) +
+          (parseFloat(contentStyle.paddingBottom) || 0)
+        : 0;
+      const leftH = leftRef.current?.offsetHeight ?? 0;
+      const bioH = bioRef.current?.offsetHeight ?? 0;
+      const actionsH = actionsRef.current ? actionsRef.current.offsetHeight + 16 : 0;
+      const rightH = bioH + actionsH;
+      const contentH =
+        window.innerWidth >= 768
+          ? Math.max(leftH, rightH)
+          : leftH + rightH + 16;
+      const maxAllowed = window.innerHeight - 32;
+      const naturalHeight = Math.ceil(contentH + padY);
+      const nextHeight = Math.min(naturalHeight, maxAllowed);
+      modalEl.dataset.overflowing = naturalHeight > maxAllowed ? 'true' : 'false';
+      modalEl.style.setProperty('--modal-height', `${nextHeight}px`);
+    };
+
+    if (!wasOpenRef.current) {
+      modalEl.style.transition = 'none';
+      syncHeight();
+      void modalEl.offsetHeight;
+      modalEl.style.transition = '';
+      wasOpenRef.current = true;
+    } else {
+      syncHeight();
+    }
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(syncHeight);
+    if (leftRef.current) observer.observe(leftRef.current);
+    if (bioRef.current) observer.observe(bioRef.current);
+    return () => {
+      observer.disconnect();
+    };
+  }, [isOpen, member?.name]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,6 +153,7 @@ export function TeamMemberModal({
       ) {
         modalContainerRef.current?.focus({ preventScroll: true });
       }
+      swipeDirRef.current = event.key === 'ArrowRight' ? 'next' : 'prev';
       navigate();
     };
 
@@ -131,8 +191,10 @@ export function TeamMemberModal({
 
     if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       if (dx < 0) {
+        swipeDirRef.current = 'next';
         onNext?.();
       } else {
+        swipeDirRef.current = 'prev';
         onPrevious?.();
       }
     }
@@ -161,8 +223,8 @@ export function TeamMemberModal({
           ref={modalContainerRef}
           tabIndex={-1}
           className="mecc-team-modal-inner"
+          data-swipe-dir={swipeDirRef.current ?? undefined}
           gap={0}
-          height="100%"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           onTouchCancel={handleTouchCancel}
@@ -187,7 +249,12 @@ export function TeamMemberModal({
                   align="stretch"
                   className="mecc-team-modal-grid"
                 >
-                  <VStack gap={3} className="mecc-team-modal-left">
+                  <VStack
+                    key={member.name}
+                    ref={leftRef}
+                    gap={3}
+                    className="mecc-team-modal-left mecc-team-modal-content"
+                  >
                     {member.photo ? (
                       <Section
                         variant="transparent"
@@ -208,6 +275,7 @@ export function TeamMemberModal({
                         name={member.name}
                         size={96}
                         shape="rounded"
+                        tooltip={false}
                       />
                     )}
 
@@ -230,12 +298,19 @@ export function TeamMemberModal({
                     vAlign="between"
                     className="mecc-team-modal-right"
                   >
-                    <Text type="body" color="secondary" as="p">
+                    <Text
+                      key={member.name}
+                      ref={bioRef}
+                      type="body"
+                      color="secondary"
+                      as="p"
+                      className="mecc-team-modal-content"
+                    >
                       {bio}
                     </Text>
 
                     {hasSocialLinks ? (
-                      <HStack gap={3} wrap="wrap">
+                      <HStack ref={actionsRef} gap={3} wrap="wrap">
                         {linkedinUrl ? (
                           <Button
                             label="LinkedIn"
@@ -248,22 +323,24 @@ export function TeamMemberModal({
                             endContent={<Icon icon="externalLink" size="sm" />}
                           />
                         ) : null}
-                        {githubUrl ? (
-                          <Button
-                            label="GitHub"
-                            href={githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            variant="primary"
-                            size="sm"
-                            icon={<Icon icon="social:github" size="sm" />}
-                            endContent={<Icon icon="externalLink" size="sm" />}
-                          />
-                        ) : null}
+                        <Button
+                          className="mecc-team-modal-social-btn"
+                          data-visible={githubUrl ? 'true' : 'false'}
+                          label="GitHub"
+                          href={githubUrl ?? '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          tabIndex={githubUrl ? undefined : -1}
+                          aria-hidden={!githubUrl || undefined}
+                          variant="primary"
+                          size="sm"
+                          icon={<Icon icon="social:github" size="sm" />}
+                          endContent={<Icon icon="externalLink" size="sm" />}
+                        />
                       </HStack>
                     ) : null}
                   </VStack>
-                </Grid>
+                  </Grid>
               </LayoutContent>
             }
           />

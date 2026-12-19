@@ -353,11 +353,11 @@ export function ArchivePage({ projects }: ArchivePageProps) {
       <Section
         variant="transparent"
         padding={8}
-        dividers={['start', 'end', 'bottom']}
+        dividers={['bottom']}
         className="archive-hero-section"
       >
         <VStack gap={3}>
-          <Heading level={1} type="display-1" className="archive-serif-title">
+          <Heading level={1} type="display-1" className="mecc-hero-title">
             Archive
           </Heading>
         </VStack>
@@ -367,7 +367,6 @@ export function ArchivePage({ projects }: ArchivePageProps) {
         <Section
           variant="transparent"
           padding={8}
-          dividers={['start', 'end']}
           height="100%"
           className="archive-explorer-section"
         >
@@ -557,6 +556,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                 <Avatar
                                   name={selectedFile.member.name}
                                   size={96}
+                                  tooltip={false}
                                 />
                               )}
 

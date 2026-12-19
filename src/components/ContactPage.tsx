@@ -8,6 +8,7 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Section } from '@astryxdesign/core/Section';
 import { Selector } from '@astryxdesign/core/Selector';
 import { StackItem } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -164,143 +165,149 @@ export function ContactPage() {
 
   return (
     <VStack gap={0} height="100%">
-      <Section
-        variant="transparent"
-        padding={8}
-        dividers={['start', 'end', 'bottom']}
-        className="mecc-page-section"
-      >
-        <VStack gap={3}>
-          <Heading level={1} type="display-1" className="archive-serif-title">
-            Contact Us
-          </Heading>
-        </VStack>
-      </Section>
-
       <StackItem size="fill">
         <Section
           variant="transparent"
           padding={8}
-          dividers={['start', 'end']}
           height="100%"
           className="mecc-page-section"
         >
-          <VStack gap={5}>
-            {feedback && (
-              <Banner
-                status={feedback.status}
-                title={feedback.title}
-                description={feedback.description}
-                isDismissable={feedback.status !== 'error'}
-                onDismiss={() => setFeedback(null)}
-                endContent={
-                  feedback.mailtoUrl ? (
-                    <Button
-                      label="Open Email Client"
-                      href={feedback.mailtoUrl}
-                      variant="secondary"
-                      size="sm"
+          <Grid
+            columns={2}
+            gap={8}
+            align="start"
+            className="mecc-contact-layout"
+          >
+            <VStack gap={4}>
+              <Heading level={1} type="display-1" className="mecc-hero-title">
+                Contact Us
+              </Heading>
+              <Text type="body" color="secondary" as="p">
+                Reach out about sponsorships, partnerships, competition inquiries, or joining the team.
+              </Text>
+              <VStack gap={1}>
+                <Text type="label" color="primary">
+                  mecc@mastcomputing.com
+                </Text>
+                <Text type="supporting" color="secondary">
+                  Kingsbury Hall, 33 Academic Way, Durham, NH 03824
+                </Text>
+              </VStack>
+            </VStack>
+
+            <VStack gap={4}>
+              {feedback && (
+                <Banner
+                  status={feedback.status}
+                  title={feedback.title}
+                  description={feedback.description}
+                  isDismissable={feedback.status !== 'error'}
+                  onDismiss={() => setFeedback(null)}
+                  endContent={
+                    feedback.mailtoUrl ? (
+                      <Button
+                        label="Open Email Client"
+                        href={feedback.mailtoUrl}
+                        variant="secondary"
+                        size="sm"
+                      />
+                    ) : undefined
+                  }
+                />
+              )}
+
+              <Card padding={6} className="mecc-contact-card">
+                <VStack gap={4}>
+                  <Grid columns={{ minWidth: 260 }} gap={4} className="mecc-contact-grid">
+                    <TextInput
+                      label="Full Name"
+                      placeholder="Full Name"
+                      value={fullName}
+                      onChange={(value) => {
+                        setFullName(value);
+                        clearFieldError('fullName');
+                      }}
+                      isRequired
+                      autoComplete="name"
+                      status={errors.fullName ? { type: 'error' } : undefined}
                     />
-                  ) : undefined
-                }
-              />
-            )}
+                    <TextInput
+                      label="Email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(value) => {
+                        setEmail(value);
+                        clearFieldError('email');
+                      }}
+                      isRequired
+                      autoComplete="email"
+                      status={errors.email ? { type: 'error' } : undefined}
+                    />
+                  </Grid>
 
-            <Card padding={6} className="mecc-contact-card">
-              <VStack gap={4}>
-                <Grid columns={{ minWidth: 260 }} gap={4} className="mecc-contact-grid">
-                  <TextInput
-                    label="Full Name"
-                    placeholder="Full Name"
-                    value={fullName}
+                  <Grid columns={{ minWidth: 260 }} gap={4} className="mecc-contact-grid">
+                    <TextInput
+                      label="Company / Organization"
+                      placeholder="Company or organization"
+                      value={company}
+                      onChange={setCompany}
+                      isOptional
+                      autoComplete="organization"
+                    />
+                    <TextInput
+                      label="Phone"
+                      type="tel"
+                      placeholder="(555) 123-4567"
+                      value={phone}
+                      onChange={setPhone}
+                      isOptional
+                      autoComplete="tel"
+                    />
+                  </Grid>
+
+                  <Selector
+                    label="Inquiry Type"
+                    placeholder="Select an inquiry type"
+                    options={INQUIRY_TOPICS}
+                    value={topic || undefined}
                     onChange={(value) => {
-                      setFullName(value);
-                      clearFieldError('fullName');
+                      setTopic(value);
+                      clearFieldError('topic');
                     }}
                     isRequired
-                    autoComplete="name"
-                    status={errors.fullName ? { type: 'error' } : undefined}
+                    placement="below"
+                    status={errors.topic ? { type: 'error' } : undefined}
                   />
-                  <TextInput
-                    label="Email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
+
+                  <TextArea
+                    label="Message"
+                    placeholder="Tell us how we can help..."
+                    value={message}
                     onChange={(value) => {
-                      setEmail(value);
-                      clearFieldError('email');
+                      setMessage(value);
+                      clearFieldError('message');
                     }}
+                    rows={5}
                     isRequired
-                    autoComplete="email"
-                    status={errors.email ? { type: 'error' } : undefined}
+                    status={errors.message ? { type: 'error' } : undefined}
                   />
-                </Grid>
 
-                <Grid columns={{ minWidth: 260 }} gap={4} className="mecc-contact-grid">
-                  <TextInput
-                    label="Company / Organization"
-                    placeholder="Company or organization"
-                    value={company}
-                    onChange={setCompany}
-                    isOptional
-                    autoComplete="organization"
-                  />
-                  <TextInput
-                    label="Phone"
-                    type="tel"
-                    placeholder="(555) 123-4567"
-                    value={phone}
-                    onChange={setPhone}
-                    isOptional
-                    autoComplete="tel"
-                  />
-                </Grid>
-              </VStack>
-            </Card>
-
-            <Card padding={6} className="mecc-contact-card">
-              <VStack gap={4}>
-                <Selector
-                  label="Inquiry Type"
-                  placeholder="Select an inquiry type"
-                  options={INQUIRY_TOPICS}
-                  value={topic || undefined}
-                  onChange={(value) => {
-                    setTopic(value);
-                    clearFieldError('topic');
-                  }}
-                  isRequired
-                  placement="below"
-                  status={errors.topic ? { type: 'error' } : undefined}
-                />
-
-                <TextArea
-                  label="Message"
-                  placeholder="Tell us how we can help..."
-                  value={message}
-                  onChange={(value) => {
-                    setMessage(value);
-                    clearFieldError('message');
-                  }}
-                  rows={5}
-                  isRequired
-                  status={errors.message ? { type: 'error' } : undefined}
-                />
-
-                <HStack gap={3} vAlign="center" className="mecc-contact-actions">
-                  <Button
-                    className="mecc-contact-submit"
-                    label="Send Message"
-                    variant="primary"
-                    size="lg"
-                    isDisabled={submitting}
-                    isLoading={submitting}
-                    onClick={handleSubmit}
-                  />
-                </HStack>
-              </VStack>
-            </Card>
-          </VStack>
+                  <HStack gap={3} vAlign="center" className="mecc-contact-actions">
+                    <Button
+                      className="mecc-contact-submit"
+                      label="Send Message"
+                      variant="primary"
+                      size="lg"
+                      isDisabled={submitting}
+                      isLoading={submitting}
+                      onClick={handleSubmit}
+                    />
+                  </HStack>
+                </VStack>
+              </Card>
+            </VStack>
+          </Grid>
         </Section>
       </StackItem>
     </VStack>
