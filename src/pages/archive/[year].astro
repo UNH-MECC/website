@@ -1,7 +1,9 @@
 ﻿---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ArchiveDetailPage } from '../../components/ArchiveDetailPage';
+import type { UpdateArticleImage } from '../../types/updates';
+import { getYearCarouselMesh } from '../../utils/avatarTone';
 
 export async function getStaticPaths() {
   const projects = await getCollection('archive');
@@ -10,21 +12,51 @@ export async function getStaticPaths() {
     .map((project) => ({ params: { year: project.data.year }, props: { project } }));
 }
 
+function splitParagraphs(text: string | undefined): string[] {
+  if (!text) return [];
+  return text
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+}
+
 const { project } = Astro.props;
-const { Content } = await render(project);
-const hasBody = Boolean(project.body?.trim());
-const coverImage = project.data.images[0] || project.data.coverImage;
+const title = project.data.projectTitle || `${project.data.year} UNH MECC`;
+const fallbackMesh = getYearCarouselMesh(project.data.year) as UpdateArticleImage['mesh'];
+
+let images: UpdateArticleImage[] = project.data.images.map((item, index) => {
+  if (typeof item === 'string') {
+    return { src: item, alt: `${title} photo ${index + 1}` };
+  }
+  return {
+    src: item.src,
+    alt: item.alt?.trim() || `${title} photo ${index + 1}`,
+    caption: item.caption?.trim() || undefined,
+    mesh: item.mesh ?? fallbackMesh,
+  };
+});
+
+if (images.length === 0) {
+  images = project.data.coverImage
+    ? [{ src: project.data.coverImage, alt: `${title} cover` }]
+    : [{ alt: title, mesh: fallbackMesh }];
+}
+
+const bodyParagraphs = splitParagraphs(project.body);
+const descParagraphs = splitParagraphs(project.data.projectDescription);
+const paragraphs = bodyParagraphs.length > 0 ? bodyParagraphs : descParagraphs;
+
 const projectData = {
   year: project.data.year,
   projectTitle: project.data.projectTitle,
   projectDescription: project.data.projectDescription,
-  coverImage,
-  images: project.data.images,
+  author: project.data.author,
+  images,
+  paragraphs,
   members: project.data.members,
 };
 ---
 <BaseLayout title={`${project.data.projectTitle || `Project ${project.data.year}`} — UNH MECC`} description={project.data.projectDescription}>
-  <ArchiveDetailPage client:idle project={projectData}>
-    {hasBody ? <Content /> : null}
-  </ArchiveDetailPage>
+  <ArchiveDetailPage client:idle project={projectData} />
 </BaseLayout>

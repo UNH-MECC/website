@@ -20,19 +20,7 @@ const team = defineCollection({
   schema: z.object({ title: z.string(), members: z.array(memberSchema) }),
 });
 
-const archive = defineCollection({
-  loader: glob({ base: './details/archive', pattern: '**/*.md' }),
-  schema: z.object({
-    year: z.string(),
-    projectTitle: z.string(),
-    projectDescription: z.string(),
-    coverImage: z.string().optional(),
-    images: z.array(z.string()).default([]),
-    members: z.array(memberSchema).default([]),
-  }),
-});
-
-const updateImageSchema = z.union([
+const articleImageSchema = z.union([
   z.string(),
   z.object({
     src: z.string().optional(),
@@ -42,13 +30,26 @@ const updateImageSchema = z.union([
   }),
 ]);
 
+const archive = defineCollection({
+  loader: glob({ base: './details/archive', pattern: '**/*.md' }),
+  schema: z.object({
+    year: z.string(),
+    projectTitle: z.string(),
+    projectDescription: z.string(),
+    author: z.string().default('UNH MECC Team'),
+    coverImage: z.string().optional(),
+    images: z.array(articleImageSchema).default([]),
+    members: z.array(memberSchema).default([]),
+  }),
+});
+
 const updates = defineCollection({
   loader: glob({ base: './details/updates', pattern: '**/*.md' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
     author: z.string().default('UNH MECC Team'),
-    images: z.array(updateImageSchema).default([]),
+    images: z.array(articleImageSchema).default([]),
     mesh: z.enum(['ocean', 'sunset', 'orchid', 'lagoon']).optional(),
   }),
 });

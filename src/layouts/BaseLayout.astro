@@ -289,7 +289,7 @@ const archiveYears = (await getCollection('archive'))
           display: inline-flex;
         }
         :global(.mecc-shell-center) {
-          padding-inline: 0 !important;
+          padding-inline: var(--spacing-4) !important;
         }
         :global(.mecc-shell-main .astryx-section),
         :global(.mecc-footer-section > .astryx-section) {
@@ -300,9 +300,10 @@ const archiveYears = (await getCollection('archive'))
         :global(.mecc-shell-main > .astryx-section > * > * > * > .astryx-section),
         :global(.mecc-page-section > .astryx-section),
         :global(.mecc-footer-section > .astryx-section) {
-          padding: var(--spacing-4) !important;
-          --container-padding-inline-start: var(--spacing-4);
-          --container-padding-inline-end: var(--spacing-4);
+          padding-block: var(--spacing-4) !important;
+          padding-inline: 0 !important;
+          --container-padding-inline-start: 0px;
+          --container-padding-inline-end: 0px;
         }
         :global(.mecc-footer-row) {
           flex-wrap: wrap;
