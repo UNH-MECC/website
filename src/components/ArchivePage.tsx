@@ -1,4 +1,4 @@
-import { useMemo, useState, type SVGProps } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SVGProps } from 'react';
 // Ensure Vite pre-bundles react-dom/client in dev mode so Astro's React island hydrator receives ESM exports.
 import 'react-dom/client';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
@@ -26,6 +26,25 @@ export interface ArchiveMember {
   photo?: string;
   title: string;
   description?: string;
+  bio?: string;
+  major?: string;
+  academicTitle?: string;
+  graduationYear?: string;
+  linkedin?: string;
+  github?: string;
+}
+
+const FALLBACK_BIO =
+  'Team member on the UNH Marine Energy Collegiate Competition team.';
+
+function normalizeExternalUrl(raw?: string): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(?:www\.)?(?:linkedin\.com|github\.com)\//i.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return undefined;
 }
 
 export interface ArchiveProject {
@@ -103,6 +122,28 @@ function InfoOutlineIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4" />
       <path d="M12 8h.01" />
+    </svg>
+  );
+}
+
+function PersonOutlineIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="1em"
+      height="1em"
+      aria-hidden="true"
+      {...props}
+      style={{ display: 'block', ...style }}
+    >
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
     </svg>
   );
 }
@@ -196,44 +237,82 @@ export function ArchivePage({ projects }: ArchivePageProps) {
     entries: [initialPath],
     index: 0,
   }));
+  const explorerRef = useRef<HTMLElement | null>(null);
   const [collapsedMemberId, setCollapsedMemberId] = useState<string | null>(null);
+  const [activeColIndex, setActiveColIndex] = useState<number>(() =>
+    Math.max(0, initialPath.length - 1),
+  );
 
   const selectedPath = historyState.entries[historyState.index] ?? [];
   const canGoBack = historyState.index > 0;
   const canGoForward = historyState.index < historyState.entries.length - 1;
 
-  const handleBack = () => {
-    setCollapsedMemberId(null);
-    setHistoryState((prev) =>
-      prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev,
-    );
-  };
+  const blurExplorerFocus = useCallback(() => {
+    const el = explorerRef.current;
+    if (!el) return;
+    el.dataset.tabNav = 'false';
+    if (
+      document.activeElement instanceof HTMLElement &&
+      el.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+  }, []);
 
-  const handleForward = () => {
-    setCollapsedMemberId(null);
-    setHistoryState((prev) =>
-      prev.index < prev.entries.length - 1
-        ? { ...prev, index: prev.index + 1 }
-        : prev,
-    );
-  };
-
-  const handleSelect = (colIndex: number, item: ExplorerNode) => {
-    setCollapsedMemberId(null);
-    setHistoryState((prev) => {
-      const current = prev.entries[prev.index] ?? [];
-      const nextPath = [...current.slice(0, colIndex), item.id];
-      if (item.type === 'folder' && item.children.length > 0) {
-        nextPath.push(item.children[0].id);
-      }
-      if (pathsEqual(nextPath, current)) return prev;
-      const truncated = prev.entries.slice(0, prev.index + 1);
-      return {
-        entries: [...truncated, nextPath],
-        index: truncated.length,
-      };
+  const scrollSelectedIntoView = useCallback((colIndex: number) => {
+    window.requestAnimationFrame(() => {
+      const selectedEl = explorerRef.current?.querySelector<HTMLElement>(
+        `[data-explorer-col="${colIndex}"] [aria-current="true"]`,
+      );
+      selectedEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
-  };
+  }, []);
+
+  const handleBack = useCallback(() => {
+    setCollapsedMemberId(null);
+    blurExplorerFocus();
+    setHistoryState((prev) => {
+      if (prev.index <= 0) return prev;
+      const nextIndex = prev.index - 1;
+      const nextPath = prev.entries[nextIndex] ?? [];
+      setActiveColIndex(Math.max(0, nextPath.length - 1));
+      return { ...prev, index: nextIndex };
+    });
+  }, [blurExplorerFocus]);
+
+  const handleForward = useCallback(() => {
+    setCollapsedMemberId(null);
+    blurExplorerFocus();
+    setHistoryState((prev) => {
+      if (prev.index >= prev.entries.length - 1) return prev;
+      const nextIndex = prev.index + 1;
+      const nextPath = prev.entries[nextIndex] ?? [];
+      setActiveColIndex(Math.max(0, nextPath.length - 1));
+      return { ...prev, index: nextIndex };
+    });
+  }, [blurExplorerFocus]);
+
+  const handleSelect = useCallback(
+    (colIndex: number, item: ExplorerNode) => {
+      setCollapsedMemberId(null);
+      setActiveColIndex(colIndex);
+      blurExplorerFocus();
+      setHistoryState((prev) => {
+        const current = prev.entries[prev.index] ?? [];
+        const nextPath = [...current.slice(0, colIndex), item.id];
+        if (item.type === 'folder' && item.children.length > 0) {
+          nextPath.push(item.children[0].id);
+        }
+        if (pathsEqual(nextPath, current)) return prev;
+        const truncated = prev.entries.slice(0, prev.index + 1);
+        return {
+          entries: [...truncated, nextPath],
+          index: truncated.length,
+        };
+      });
+    },
+    [blurExplorerFocus],
+  );
 
   const { columns, selectedNodes, selectedFile, activeYear, breadcrumbText } =
     useMemo(() => {
@@ -282,6 +361,126 @@ export function ArchivePage({ projects }: ArchivePageProps) {
         breadcrumbText: crumbs,
       };
     }, [tree, selectedPath]);
+
+  const clampedActiveCol = Math.min(activeColIndex, Math.max(0, columns.length - 1));
+
+  useEffect(() => {
+    const isEditable = (node: EventTarget | null): boolean => {
+      if (!(node instanceof HTMLElement)) return false;
+      const tag = node.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        node.isContentEditable
+      );
+    };
+
+    const handlePointerDown = () => {
+      if (explorerRef.current) {
+        explorerRef.current.dataset.tabNav = 'false';
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const explorer = explorerRef.current;
+      if (!explorer) return;
+
+      if (event.key === 'Tab') {
+        explorer.dataset.tabNav = 'true';
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (explorer.offsetParent === null) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (document.documentElement.dataset.mobileMenuOpen === 'true') return;
+      if (isEditable(event.target) || isEditable(document.activeElement)) return;
+
+      if (
+        event.key === 'ArrowUp' ||
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowLeft' ||
+        event.key === 'ArrowRight'
+      ) {
+        event.preventDefault();
+        explorer.dataset.tabNav = 'false';
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          const col = columns[clampedActiveCol];
+          if (!col || col.items.length === 0) return;
+          const foundIdx = col.items.findIndex(
+            (item) => item.id === col.selectedId,
+          );
+          const currentIdx = foundIdx === -1 ? 0 : foundIdx;
+          const nextIdx =
+            event.key === 'ArrowDown'
+              ? Math.min(col.items.length - 1, currentIdx + 1)
+              : Math.max(0, currentIdx - 1);
+          if (nextIdx !== currentIdx || foundIdx === -1) {
+            handleSelect(clampedActiveCol, col.items[nextIdx]);
+            scrollSelectedIntoView(clampedActiveCol);
+          }
+          return;
+        }
+
+        if (event.key === 'ArrowRight') {
+          if (clampedActiveCol < columns.length - 1) {
+            const nextColIdx = clampedActiveCol + 1;
+            const nextCol = columns[nextColIdx];
+            setActiveColIndex(nextColIdx);
+            if (!nextCol.selectedId && nextCol.items.length > 0) {
+              handleSelect(nextColIdx, nextCol.items[0]);
+            }
+            scrollSelectedIntoView(nextColIdx);
+          }
+          return;
+        }
+
+        if (event.key === 'ArrowLeft') {
+          if (clampedActiveCol > 0) {
+            const prevColIdx = clampedActiveCol - 1;
+            setActiveColIndex(prevColIdx);
+            scrollSelectedIntoView(prevColIdx);
+          }
+          return;
+        }
+      }
+
+      if (event.key === 'Escape') {
+        explorer.dataset.tabNav = 'false';
+        if (
+          document.activeElement instanceof HTMLElement &&
+          explorer.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (event.key === 'Enter' && explorer.dataset.tabNav !== 'true') {
+        explorer.dataset.tabNav = 'false';
+        if (
+          document.activeElement instanceof HTMLElement &&
+          explorer.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          document.activeElement.blur();
+        }
+      }
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [columns, clampedActiveCol, handleSelect, scrollSelectedIntoView]);
 
   const activeYearNode = useMemo(() => {
     if (!activeYear) return tree[0] ?? null;
@@ -370,7 +569,13 @@ export function ArchivePage({ projects }: ArchivePageProps) {
           height="100%"
           className="archive-explorer-section"
         >
-          <Card padding={0} className="archive-desktop-explorer">
+          <VStack
+            ref={explorerRef}
+            gap={0}
+            width="100%"
+            className="archive-desktop-explorer"
+          >
+            <Card padding={0} width="100%">
             <Layout
               height="auto"
               header={
@@ -427,6 +632,10 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                             padding={2}
                             variant="transparent"
                             dividers={showDivider ? ['end'] : undefined}
+                            data-explorer-col={colIndex}
+                            data-explorer-active={
+                              colIndex === clampedActiveCol ? 'true' : 'false'
+                            }
                           >
                             <List density="compact" hasDividers={false}>
                               {col.items.map((item) => {
@@ -439,7 +648,9 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                       ? 'viewColumns'
                                       : item.kind === 'overview'
                                         ? InfoOutlineIcon
-                                        : 'copy';
+                                        : item.kind === 'member'
+                                          ? PersonOutlineIcon
+                                          : 'copy';
                                 const iconColor =
                                   item.kind === 'year'
                                     ? 'blue'
@@ -450,7 +661,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                         : item.kind === 'overview'
                                           ? 'pink'
                                           : item.kind === 'member'
-                                            ? 'pink'
+                                            ? 'cyan'
                                             : 'orange';
                                 return (
                                   <ListItem
@@ -541,55 +752,122 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                             </VStack>
                           ) : null}
 
-                          {selectedFile.kind === 'member' ? (
-                            <VStack gap={4}>
-                              {selectedFile.member.photo ? (
-                                <AspectRatio ratio={4 / 5} fit="cover">
-                                  <img
-                                    src={selectedFile.member.photo}
-                                    alt={`Photo of ${selectedFile.member.name}`}
-                                    loading="lazy"
-                                    decoding="async"
-                                  />
-                                </AspectRatio>
-                              ) : (
-                                <Avatar
-                                  name={selectedFile.member.name}
-                                  size={96}
-                                  tooltip={false}
-                                />
-                              )}
+                          {selectedFile.kind === 'member'
+                            ? (() => {
+                                const member = selectedFile.member;
+                                const bio =
+                                  member.bio?.trim() ||
+                                  member.description?.trim() ||
+                                  FALLBACK_BIO;
+                                const major = member.major?.trim();
+                                const academicTitle =
+                                  member.academicTitle?.trim();
+                                const linkedinUrl = normalizeExternalUrl(
+                                  member.linkedin,
+                                );
+                                const githubUrl = normalizeExternalUrl(
+                                  member.github,
+                                );
+                                const hasSocialLinks = Boolean(
+                                  linkedinUrl || githubUrl,
+                                );
 
-                              <VStack gap={1}>
-                                <Heading level={2}>{selectedFile.member.name}</Heading>
-                                <Text type="supporting" color="secondary">
-                                  {selectedFile.member.title}
-                                </Text>
-                                {selectedFile.member.description?.trim() ? (
-                                  <Text type="body" color="secondary" as="p">
-                                    {selectedFile.member.description.trim()}
-                                  </Text>
-                                ) : null}
-                              </VStack>
+                                return (
+                                  <VStack gap={4}>
+                                    {member.photo ? (
+                                      <AspectRatio ratio={4 / 5} fit="cover">
+                                        <img
+                                          src={member.photo}
+                                          alt={`Photo of ${member.name}`}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      </AspectRatio>
+                                    ) : (
+                                      <Avatar
+                                        name={member.name}
+                                        size={96}
+                                        tooltip={false}
+                                      />
+                                    )}
 
-                              <MetadataList title="Member">
-                                <MetadataListItem label="Year">
-                                  {selectedFile.year}
-                                </MetadataListItem>
-                                <MetadataListItem label="Role">
-                                  {selectedFile.member.title}
-                                </MetadataListItem>
-                              </MetadataList>
+                                    <VStack gap={1}>
+                                      <Heading level={2}>{member.name}</Heading>
+                                      <Text type="supporting" color="secondary">
+                                        {member.title}
+                                      </Text>
+                                    </VStack>
 
-                              <HStack gap={2} wrap="wrap">
-                                <Button
-                                  label="Open Year Page"
-                                  variant="secondary"
-                                  href={`/archive/${selectedFile.year}`}
-                                />
-                              </HStack>
-                            </VStack>
-                          ) : null}
+                                    <Text type="body" color="secondary" as="p">
+                                      {bio}
+                                    </Text>
+
+                                    {major || academicTitle ? (
+                                      <MetadataList>
+                                        {major ? (
+                                          <MetadataListItem label="Major">
+                                            {major}
+                                          </MetadataListItem>
+                                        ) : (
+                                          <MetadataListItem label="Academic Title">
+                                            {academicTitle}
+                                          </MetadataListItem>
+                                        )}
+                                      </MetadataList>
+                                    ) : null}
+
+                                    {hasSocialLinks ? (
+                                      <HStack gap={2} wrap="wrap">
+                                        {linkedinUrl ? (
+                                          <Button
+                                            label="LinkedIn"
+                                            href={linkedinUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            variant="primary"
+                                            size="sm"
+                                            icon={
+                                              <Icon
+                                                icon="social:linkedin"
+                                                size="sm"
+                                              />
+                                            }
+                                            endContent={
+                                              <Icon
+                                                icon="externalLink"
+                                                size="sm"
+                                              />
+                                            }
+                                          />
+                                        ) : null}
+                                        {githubUrl ? (
+                                          <Button
+                                            label="GitHub"
+                                            href={githubUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            variant="primary"
+                                            size="sm"
+                                            icon={
+                                              <Icon
+                                                icon="social:github"
+                                                size="sm"
+                                              />
+                                            }
+                                            endContent={
+                                              <Icon
+                                                icon="externalLink"
+                                                size="sm"
+                                              />
+                                            }
+                                          />
+                                        ) : null}
+                                      </HStack>
+                                    ) : null}
+                                  </VStack>
+                                );
+                              })()
+                            : null}
 
                           {selectedFile.kind === 'media' ? (
                             <VStack gap={4}>
@@ -629,7 +907,8 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                 </LayoutContent>
               }
             />
-          </Card>
+            </Card>
+          </VStack>
 
           <VStack gap={3} width="100%" className="archive-mobile-explorer">
             <HStack
@@ -788,41 +1067,112 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                               </HStack>
                             }
                           >
-                            <VStack gap={3} paddingBlockStart={2}>
-                              {memberNode.member.photo ? (
-                                <VStack maxWidth={220}>
-                                  <AspectRatio ratio={4 / 5} fit="cover">
-                                    <img
-                                      src={memberNode.member.photo}
-                                      alt={`Photo of ${memberNode.member.name}`}
-                                      loading="lazy"
-                                      decoding="async"
-                                    />
-                                  </AspectRatio>
-                                </VStack>
-                              ) : null}
+                            {(() => {
+                              const member = memberNode.member;
+                              const bio =
+                                member.bio?.trim() ||
+                                member.description?.trim() ||
+                                FALLBACK_BIO;
+                              const major = member.major?.trim();
+                              const academicTitle =
+                                member.academicTitle?.trim();
+                              const linkedinUrl = normalizeExternalUrl(
+                                member.linkedin,
+                              );
+                              const githubUrl = normalizeExternalUrl(
+                                member.github,
+                              );
+                              const hasSocialLinks = Boolean(
+                                linkedinUrl || githubUrl,
+                              );
 
-                              {memberNode.member.description?.trim() ? (
-                                <Text type="body" color="secondary" as="p">
-                                  {memberNode.member.description.trim()}
-                                </Text>
-                              ) : (
-                                <Text type="supporting" color="secondary">
-                                  {memberNode.member.title} · {activeProject.year}
-                                </Text>
-                              )}
-                            </VStack>
+                              return (
+                                <VStack gap={3} paddingBlockStart={2}>
+                                  {member.photo ? (
+                                    <VStack maxWidth={220}>
+                                      <AspectRatio ratio={4 / 5} fit="cover">
+                                        <img
+                                          src={member.photo}
+                                          alt={`Photo of ${member.name}`}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      </AspectRatio>
+                                    </VStack>
+                                  ) : null}
+
+                                  <Text type="body" color="secondary" as="p">
+                                    {bio}
+                                  </Text>
+
+                                  {major || academicTitle ? (
+                                    <MetadataList>
+                                      {major ? (
+                                        <MetadataListItem label="Major">
+                                          {major}
+                                        </MetadataListItem>
+                                      ) : (
+                                        <MetadataListItem label="Academic Title">
+                                          {academicTitle}
+                                        </MetadataListItem>
+                                      )}
+                                    </MetadataList>
+                                  ) : null}
+
+                                  {hasSocialLinks ? (
+                                    <HStack gap={2} wrap="wrap">
+                                      {linkedinUrl ? (
+                                        <Button
+                                          label="LinkedIn"
+                                          href={linkedinUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          variant="primary"
+                                          size="sm"
+                                          icon={
+                                            <Icon
+                                              icon="social:linkedin"
+                                              size="sm"
+                                            />
+                                          }
+                                          endContent={
+                                            <Icon
+                                              icon="externalLink"
+                                              size="sm"
+                                            />
+                                          }
+                                        />
+                                      ) : null}
+                                      {githubUrl ? (
+                                        <Button
+                                          label="GitHub"
+                                          href={githubUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          variant="primary"
+                                          size="sm"
+                                          icon={
+                                            <Icon
+                                              icon="social:github"
+                                              size="sm"
+                                            />
+                                          }
+                                          endContent={
+                                            <Icon
+                                              icon="externalLink"
+                                              size="sm"
+                                            />
+                                          }
+                                        />
+                                      ) : null}
+                                    </HStack>
+                                  ) : null}
+                                </VStack>
+                              );
+                            })()}
                           </Collapsible>
                         ))}
                       </CollapsibleGroup>
-
-                      <HStack gap={2} wrap="wrap">
-                        <Button
-                          label="Open Year Page"
-                          variant="secondary"
-                          href={`/archive/${activeProject.year}`}
-                        />
-                      </HStack>
                     </VStack>
                   ) : null}
 

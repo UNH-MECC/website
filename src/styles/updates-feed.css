@@ -27,8 +27,11 @@
 
 .mecc-update-body p {
   text-align: justify;
-  text-justify: inter-word;
+  text-justify: auto;
+  text-wrap: pretty;
+  -webkit-hyphens: auto;
   hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
 }
 
 @media (max-width: 767px) {

@@ -2,6 +2,21 @@
   --_section-padding-propagated: var(--spacing-2);
 }
 
+.archive-desktop-explorer:not([data-tab-nav="true"]) {
+  --focus-outline-width: 0px;
+}
+
+.archive-desktop-explorer:not([data-tab-nav="true"]) :focus,
+.archive-desktop-explorer:not([data-tab-nav="true"]) :focus-visible,
+.archive-desktop-explorer:not([data-tab-nav="true"]) :has(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.archive-desktop-explorer [data-explorer-col][data-explorer-active="false"] {
+  --color-accent-muted: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+}
+
 .archive-explorer-section .archive-mobile-explorer {
   display: none;
 }
