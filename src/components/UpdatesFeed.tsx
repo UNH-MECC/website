@@ -1,7 +1,5 @@
 import { Fragment, memo, useCallback, useEffect, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
@@ -15,6 +13,7 @@ import {
   type UpdateArticleImage,
   type UpdatesChunkResponse,
 } from '../types/updates';
+import { ArticleBentoMedia } from './ArticleBentoMedia';
 import { ArticleLightboxModal } from './ArticleLightboxModal';
 import '../styles/updates-feed.css';
 
@@ -62,98 +61,6 @@ function fetchUpdatesChunk(page: number): Promise<UpdateArticle[]> {
   inflightChunks.set(page, request);
   return request;
 }
-
-const ArticleBentoMedia = memo(function ArticleBentoMedia({
-  images,
-  title,
-  isFirst,
-  onOpenLightbox,
-}: {
-  images: UpdateArticleImage[];
-  title: string;
-  isFirst: boolean;
-  onOpenLightbox: (
-    images: UpdateArticleImage[],
-    title: string,
-    index: number,
-  ) => void;
-}) {
-  if (images.length === 0) {
-    return null;
-  }
-
-  const visibleTiles = images.slice(0, 5);
-  const count = visibleTiles.length;
-  const extraCount = Math.max(0, images.length - 5);
-
-  return (
-    <Grid
-      gap={2}
-      className="mecc-bento-grid"
-      data-count={String(count)}
-      aria-label={`${title} images`}
-    >
-      {visibleTiles.map((image, index) => {
-        const showOverflow = index === 4 && extraCount > 0;
-        return (
-          <ClickableCard
-            key={`${image.src ?? image.alt}-${index}`}
-            padding={0}
-            className="mecc-bento-tile"
-            data-tile={String(index + 1)}
-            label={`Open image ${index + 1} of ${images.length}: ${image.alt}`}
-            onClick={() => onOpenLightbox(images, title, index)}
-          >
-            {image.src ? (
-              <img
-                src={image.src}
-                alt={image.alt}
-                className="mecc-bento-img"
-                loading={isFirst && index === 0 ? 'eager' : 'lazy'}
-                fetchPriority={isFirst && index === 0 ? 'high' : undefined}
-                decoding="async"
-              />
-            ) : (
-              <Card
-                padding={count === 1 ? 6 : 3}
-                width="100%"
-                height="100%"
-                className="mecc-bento-placeholder"
-                data-carousel-mesh={image.mesh ?? 'ocean'}
-              >
-                <VStack height="100%" vAlign="center" hAlign="center" gap={0.5}>
-                  <Text
-                    type="label"
-                    color="primary"
-                    size={index === 0 || count <= 2 ? undefined : 'sm'}
-                  >
-                    {image.alt}
-                  </Text>
-                  {index === 0 && image.caption ? (
-                    <Text type="supporting" color="secondary" maxLines={1}>
-                      {image.caption}
-                    </Text>
-                  ) : null}
-                </VStack>
-              </Card>
-            )}
-            {showOverflow ? (
-              <VStack
-                vAlign="center"
-                hAlign="center"
-                className="mecc-bento-overflow"
-              >
-                <Text type="label" color="primary">
-                  +{extraCount} more
-                </Text>
-              </VStack>
-            ) : null}
-          </ClickableCard>
-        );
-      })}
-    </Grid>
-  );
-});
 
 const UpdateArticleItem = memo(function UpdateArticleItem({
   article,
@@ -217,20 +124,20 @@ const UpdateArticleItem = memo(function UpdateArticleItem({
               ))}
             </VStack>
           ) : null}
-
-          {isPeeking ? (
-            <HStack hAlign="center" className="mecc-update-expand-row">
-              <Button
-                label="View more +"
-                variant="ghost"
-                size="sm"
-                isLoading={isLoadingMore}
-                onClick={onExpand}
-              />
-            </HStack>
-          ) : null}
         </VStack>
       </Grid>
+
+      {isPeeking ? (
+        <HStack hAlign="center" className="mecc-update-expand-row">
+          <Button
+            label="View more +"
+            variant="ghost"
+            size="sm"
+            isLoading={isLoadingMore}
+            onClick={onExpand}
+          />
+        </HStack>
+      ) : null}
     </VStack>
   );
 });

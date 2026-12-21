@@ -1,26 +1,26 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
-import { Card } from '@astryxdesign/core/Card';
-import { Carousel } from '@astryxdesign/core/Carousel';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Section } from '@astryxdesign/core/Section';
-import { useSnapPaging } from '@astryxdesign/core/SnapPaging';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import type { UpdateArticleImage } from '../types/updates';
+import { ArticleBentoMedia } from './ArticleBentoMedia';
+import { ArticleLightboxModal } from './ArticleLightboxModal';
 import type { TeamMember } from './HomePage';
 import { TeamMemberModal } from './TeamMemberModal';
-import { getYearCarouselMesh } from '../utils/avatarTone';
 
 export interface ArchiveDetailProject {
   year: string;
   projectTitle: string;
   projectDescription: string;
-  coverImage?: string;
-  images?: string[];
+  author?: string;
+  images: UpdateArticleImage[];
+  paragraphs: string[];
   members: TeamMember[];
 }
 
@@ -29,106 +29,84 @@ export interface ArchiveDetailPageProps {
   children?: ReactNode;
 }
 
+interface LightboxState {
+  images: UpdateArticleImage[];
+  title: string;
+  index: number;
+}
+
 export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps) {
-  const snapPaging = useSnapPaging({ pages: 'item' });
   const [selectedMemberIndex, setSelectedMemberIndex] = useState<number | null>(
     null,
   );
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+
   const selectedMember =
     selectedMemberIndex !== null
       ? project.members[selectedMemberIndex] ?? null
       : null;
   const canCycleMembers = project.members.length > 1;
-  const heroTitle = project.projectTitle || `${project.year} UNH MECC`;
-  const rawImages = project.images ?? [];
-  const galleryImages =
-    rawImages.length > 0
-      ? rawImages
-      : project.coverImage
-        ? [project.coverImage]
-        : [];
+  const projectTitle = project.projectTitle || `${project.year} UNH MECC`;
+  const articleHeading =
+    project.projectDescription?.trim() || `${project.year} UNH MECC`;
+  const author = project.author?.trim() || 'UNH MECC Team';
   const hasMembers = project.members.length > 0;
-  const description = project.projectDescription?.trim() ?? '';
-  const hasDescription = Boolean(description);
-  const hasContent = Boolean(children);
-  const hasDetails = hasDescription || hasContent;
 
-  const teamSection = hasMembers ? (
+  const handleOpenLightbox = useCallback(
+    (images: UpdateArticleImage[], title: string, index: number) => {
+      setLightbox({ images, title, index });
+    },
+    [],
+  );
+
+  const handleSelectLightboxIndex = useCallback((index: number) => {
+    setLightbox((prev) => (prev ? { ...prev, index } : null));
+  }, []);
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightbox(null);
+  }, []);
+
+  const articleSection = (
     <Section
       variant="transparent"
       padding={8}
-      dividers={hasDetails ? ['bottom'] : undefined}
-      height={hasDetails ? undefined : '100%'}
+      dividers={hasMembers ? ['bottom'] : undefined}
+      height={hasMembers ? undefined : '100%'}
       className="mecc-page-section"
     >
-      <VStack gap={5}>
-        <Heading level={2}>Team</Heading>
+      <VStack as="article" gap={4} className="mecc-update-article">
+        <ArticleBentoMedia
+          images={project.images}
+          title={projectTitle}
+          isFirst
+          onOpenLightbox={handleOpenLightbox}
+        />
 
-        <VStack className="mecc-team-panel" padding={2} gap={0}>
-          <Grid
-            columns={{ minWidth: 200, max: 4 }}
-            gap={2}
-            align="stretch"
-            className="mecc-team-grid"
-          >
-              {project.members.map((member, index) => (
-                <ClickableCard
-                  key={member.name}
-                  label={`View profile for ${member.name}, ${member.title}`}
-                  padding={4}
-                  height="100%"
-                  onClick={() => setSelectedMemberIndex(index)}
-                >
-              <VStack gap={3} className="mecc-team-card-stack">
-                {member.photo ? (
-                  <AspectRatio ratio={4 / 5} fit="cover">
-                    <img
-                      src={member.photo}
-                      alt={`Photo of ${member.name}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </AspectRatio>
-                ) : (
-                  <Avatar
-                    name={member.name}
-                    size="lg"
-                    shape="rounded"
-                    tooltip={false}
-                  />
-                )}
+        <Grid gap={6} className="mecc-update-content-grid">
+          <VStack gap={1.5} className="mecc-update-meta-col">
+            <Heading level={2}>{articleHeading}</Heading>
+            <Text type="supporting" color="secondary">
+              {author}
+            </Text>
+          </VStack>
 
-                <VStack gap={1} className="mecc-team-card-text">
-                  <Heading
-                    level={3}
-                    maxLines={1}
-                    className="mecc-team-card-name"
-                  >
-                    {member.name}
-                  </Heading>
-                  <Text
-                    type="supporting"
-                    color="secondary"
-                    display="block"
-                    maxLines={1}
-                    className="mecc-team-card-role"
-                  >
-                    {member.title}
+          <VStack gap={3} className="mecc-update-body-col">
+            {project.paragraphs.length > 0 ? (
+              <VStack gap={3} className="mecc-update-body">
+                {project.paragraphs.map((paragraph, index) => (
+                  <Text key={index} as="p" type="body" color="secondary">
+                    {paragraph}
                   </Text>
-                  {member.description?.trim() ? (
-                    <Text type="supporting" color="secondary" as="p">
-                      {member.description.trim()}
-                    </Text>
-                  ) : null}
-                </VStack>
+                ))}
               </VStack>
-            </ClickableCard>
-          ))}
-            </Grid>
-        </VStack>
+            ) : null}
+            {children}
+          </VStack>
+        </Grid>
       </VStack>
     </Section>
-  ) : null;
+  );
 
   return (
     <VStack gap={0} height="100%">
@@ -140,68 +118,18 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
       >
         <VStack gap={3}>
           <Heading level={1} type="display-1" className="mecc-hero-title">
-            {heroTitle}
+            {projectTitle}
           </Heading>
         </VStack>
       </Section>
 
-      <Section
-        variant="transparent"
-        padding={8}
-        dividers={['bottom']}
-        className="mecc-page-section"
-      >
-        {galleryImages.length > 0 ? (
-          <Carousel
-            gap={0}
-            hasSnap={snapPaging}
-            hasButtons={galleryImages.length > 1}
-            hasEdgeFade={false}
-            hasLoop
-            label={`${heroTitle} image carousel`}
-          >
-            {galleryImages.map((src, index) => (
-              <AspectRatio key={`${src}-${index}`} ratio={16 / 9} fit="cover">
-                <img
-                  src={src}
-                  alt={`${heroTitle} photo ${index + 1}`}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : undefined}
-                  decoding="async"
-                />
-              </AspectRatio>
-            ))}
-          </Carousel>
-        ) : (
-          <AspectRatio ratio={16 / 9}>
-            <Card
-              padding={6}
-              width="100%"
-              height="100%"
-              data-carousel-mesh={getYearCarouselMesh(project.year)}
-            >
-              <VStack height="100%" vAlign="center" hAlign="center" gap={1}>
-                <Text type="label" color="primary">
-                  {heroTitle}
-                </Text>
-                <Text type="supporting" color="secondary">
-                  Project imagery coming soon
-                </Text>
-              </VStack>
-            </Card>
-          </AspectRatio>
-        )}
-      </Section>
+      {hasMembers ? (
+        articleSection
+      ) : (
+        <StackItem size="fill">{articleSection}</StackItem>
+      )}
 
-      {teamSection ? (
-        hasDetails ? (
-          teamSection
-        ) : (
-          <StackItem size="fill">{teamSection}</StackItem>
-        )
-      ) : null}
-
-      {hasDetails ? (
+      {hasMembers ? (
         <StackItem size="fill">
           <Section
             variant="transparent"
@@ -209,26 +137,83 @@ export function ArchiveDetailPage({ project, children }: ArchiveDetailPageProps)
             height="100%"
             className="mecc-page-section"
           >
-            <VStack gap={4}>
-              {hasDescription ? (
-                <Text type="body" color="secondary" as="p">
-                  {description}
-                </Text>
-              ) : null}
-              {children}
+            <VStack gap={5}>
+              <Heading level={2}>Team</Heading>
+
+              <VStack className="mecc-team-panel" padding={2} gap={0}>
+                <Grid
+                  columns={{ minWidth: 200, max: 4 }}
+                  gap={2}
+                  align="stretch"
+                  className="mecc-team-grid"
+                >
+                  {project.members.map((member, index) => (
+                    <ClickableCard
+                      key={member.name}
+                      label={`View profile for ${member.name}, ${member.title}`}
+                      padding={4}
+                      height="100%"
+                      onClick={() => setSelectedMemberIndex(index)}
+                    >
+                      <VStack gap={3} className="mecc-team-card-stack">
+                        {member.photo ? (
+                          <AspectRatio ratio={4 / 5} fit="cover">
+                            <img
+                              src={member.photo}
+                              alt={`Photo of ${member.name}`}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </AspectRatio>
+                        ) : (
+                          <Avatar
+                            name={member.name}
+                            size="lg"
+                            shape="rounded"
+                            tooltip={false}
+                          />
+                        )}
+
+                        <VStack gap={1} className="mecc-team-card-text">
+                          <Heading
+                            level={3}
+                            maxLines={1}
+                            className="mecc-team-card-name"
+                          >
+                            {member.name}
+                          </Heading>
+                          <Text
+                            type="supporting"
+                            color="secondary"
+                            display="block"
+                            maxLines={1}
+                            className="mecc-team-card-role"
+                          >
+                            {member.title}
+                          </Text>
+                          {member.description?.trim() ? (
+                            <Text type="supporting" color="secondary" as="p">
+                              {member.description.trim()}
+                            </Text>
+                          ) : null}
+                        </VStack>
+                      </VStack>
+                    </ClickableCard>
+                  ))}
+                </Grid>
+              </VStack>
             </VStack>
           </Section>
         </StackItem>
-      ) : !teamSection ? (
-        <StackItem size="fill">
-          <Section
-            variant="transparent"
-            padding={8}
-            height="100%"
-            className="mecc-page-section"
-          />
-        </StackItem>
       ) : null}
+
+      <ArticleLightboxModal
+        images={lightbox?.images ?? []}
+        articleTitle={lightbox?.title ?? ''}
+        activeIndex={lightbox?.index ?? null}
+        onSelectIndex={handleSelectLightboxIndex}
+        onClose={handleCloseLightbox}
+      />
 
       <TeamMemberModal
         member={selectedMember}

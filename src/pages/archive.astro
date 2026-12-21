@@ -6,14 +6,19 @@ import { ArchivePage } from '../components/ArchivePage';
 const projects = (await getCollection('archive'))
   .filter((project) => project.data.year !== 'TEMPLATE')
   .sort((a, b) => b.data.year.localeCompare(a.data.year))
-  .map((project) => ({
-    year: project.data.year,
-    projectTitle: project.data.projectTitle,
-    projectDescription: project.data.projectDescription,
-    images: project.data.images,
-    coverImage: project.data.images[0] || project.data.coverImage,
-    members: project.data.members,
-  }));
+  .map((project) => {
+    const stringImages = project.data.images
+      .map((img) => (typeof img === 'string' ? img : img.src))
+      .filter((src): src is string => Boolean(src));
+    return {
+      year: project.data.year,
+      projectTitle: project.data.projectTitle,
+      projectDescription: project.data.projectDescription,
+      images: stringImages,
+      coverImage: stringImages[0] || project.data.coverImage,
+      members: project.data.members,
+    };
+  });
 ---
 <BaseLayout title="Project Archive — UNH MECC" description="Previous UNH Marine Energy Collegiate Competition projects.">
   <ArchivePage client:load projects={projects} />

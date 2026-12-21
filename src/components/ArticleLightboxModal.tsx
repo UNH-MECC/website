@@ -220,6 +220,7 @@ export function ArticleLightboxModal({
               as="p"
               type="supporting"
               color="secondary"
+              display="block"
               className="mecc-lightbox-caption"
             >
               {activeImage.caption}
