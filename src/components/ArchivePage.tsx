@@ -26,6 +26,25 @@ export interface ArchiveMember {
   photo?: string;
   title: string;
   description?: string;
+  bio?: string;
+  major?: string;
+  academicTitle?: string;
+  graduationYear?: string;
+  linkedin?: string;
+  github?: string;
+}
+
+const FALLBACK_BIO =
+  'Team member on the UNH Marine Energy Collegiate Competition team.';
+
+function normalizeExternalUrl(raw?: string): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(?:www\.)?(?:linkedin\.com|github\.com)\//i.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return undefined;
 }
 
 export interface ArchiveProject {
@@ -103,6 +122,28 @@ function InfoOutlineIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4" />
       <path d="M12 8h.01" />
+    </svg>
+  );
+}
+
+function PersonOutlineIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="1em"
+      height="1em"
+      aria-hidden="true"
+      {...props}
+      style={{ display: 'block', ...style }}
+    >
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
     </svg>
   );
 }
@@ -439,7 +480,9 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                       ? 'viewColumns'
                                       : item.kind === 'overview'
                                         ? InfoOutlineIcon
-                                        : 'copy';
+                                        : item.kind === 'member'
+                                          ? PersonOutlineIcon
+                                          : 'copy';
                                 const iconColor =
                                   item.kind === 'year'
                                     ? 'blue'
@@ -450,7 +493,7 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                                         : item.kind === 'overview'
                                           ? 'pink'
                                           : item.kind === 'member'
-                                            ? 'pink'
+                                            ? 'cyan'
                                             : 'orange';
                                 return (
                                   <ListItem
@@ -541,55 +584,122 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                             </VStack>
                           ) : null}
 
-                          {selectedFile.kind === 'member' ? (
-                            <VStack gap={4}>
-                              {selectedFile.member.photo ? (
-                                <AspectRatio ratio={4 / 5} fit="cover">
-                                  <img
-                                    src={selectedFile.member.photo}
-                                    alt={`Photo of ${selectedFile.member.name}`}
-                                    loading="lazy"
-                                    decoding="async"
-                                  />
-                                </AspectRatio>
-                              ) : (
-                                <Avatar
-                                  name={selectedFile.member.name}
-                                  size={96}
-                                  tooltip={false}
-                                />
-                              )}
+                          {selectedFile.kind === 'member'
+                            ? (() => {
+                                const member = selectedFile.member;
+                                const bio =
+                                  member.bio?.trim() ||
+                                  member.description?.trim() ||
+                                  FALLBACK_BIO;
+                                const major = member.major?.trim();
+                                const academicTitle =
+                                  member.academicTitle?.trim();
+                                const linkedinUrl = normalizeExternalUrl(
+                                  member.linkedin,
+                                );
+                                const githubUrl = normalizeExternalUrl(
+                                  member.github,
+                                );
+                                const hasSocialLinks = Boolean(
+                                  linkedinUrl || githubUrl,
+                                );
 
-                              <VStack gap={1}>
-                                <Heading level={2}>{selectedFile.member.name}</Heading>
-                                <Text type="supporting" color="secondary">
-                                  {selectedFile.member.title}
-                                </Text>
-                                {selectedFile.member.description?.trim() ? (
-                                  <Text type="body" color="secondary" as="p">
-                                    {selectedFile.member.description.trim()}
-                                  </Text>
-                                ) : null}
-                              </VStack>
+                                return (
+                                  <VStack gap={4}>
+                                    {member.photo ? (
+                                      <AspectRatio ratio={4 / 5} fit="cover">
+                                        <img
+                                          src={member.photo}
+                                          alt={`Photo of ${member.name}`}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      </AspectRatio>
+                                    ) : (
+                                      <Avatar
+                                        name={member.name}
+                                        size={96}
+                                        tooltip={false}
+                                      />
+                                    )}
 
-                              <MetadataList title="Member">
-                                <MetadataListItem label="Year">
-                                  {selectedFile.year}
-                                </MetadataListItem>
-                                <MetadataListItem label="Role">
-                                  {selectedFile.member.title}
-                                </MetadataListItem>
-                              </MetadataList>
+                                    <VStack gap={1}>
+                                      <Heading level={2}>{member.name}</Heading>
+                                      <Text type="supporting" color="secondary">
+                                        {member.title}
+                                      </Text>
+                                    </VStack>
 
-                              <HStack gap={2} wrap="wrap">
-                                <Button
-                                  label="Open Year Page"
-                                  variant="secondary"
-                                  href={`/archive/${selectedFile.year}`}
-                                />
-                              </HStack>
-                            </VStack>
-                          ) : null}
+                                    <Text type="body" color="secondary" as="p">
+                                      {bio}
+                                    </Text>
+
+                                    {major || academicTitle ? (
+                                      <MetadataList>
+                                        {major ? (
+                                          <MetadataListItem label="Major">
+                                            {major}
+                                          </MetadataListItem>
+                                        ) : (
+                                          <MetadataListItem label="Academic Title">
+                                            {academicTitle}
+                                          </MetadataListItem>
+                                        )}
+                                      </MetadataList>
+                                    ) : null}
+
+                                    {hasSocialLinks ? (
+                                      <HStack gap={2} wrap="wrap">
+                                        {linkedinUrl ? (
+                                          <Button
+                                            label="LinkedIn"
+                                            href={linkedinUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            variant="primary"
+                                            size="sm"
+                                            icon={
+                                              <Icon
+                                                icon="social:linkedin"
+                                                size="sm"
+                                              />
+                                            }
+                                            endContent={
+                                              <Icon
+                                                icon="externalLink"
+                                                size="sm"
+                                              />
+                                            }
+                                          />
+                                        ) : null}
+                                        {githubUrl ? (
+                                          <Button
+                                            label="GitHub"
+                                            href={githubUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            variant="primary"
+                                            size="sm"
+                                            icon={
+                                              <Icon
+                                                icon="social:github"
+                                                size="sm"
+                                              />
+                                            }
+                                            endContent={
+                                              <Icon
+                                                icon="externalLink"
+                                                size="sm"
+                                              />
+                                            }
+                                          />
+                                        ) : null}
+                                      </HStack>
+                                    ) : null}
+                                  </VStack>
+                                );
+                              })()
+                            : null}
 
                           {selectedFile.kind === 'media' ? (
                             <VStack gap={4}>
@@ -788,41 +898,112 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                               </HStack>
                             }
                           >
-                            <VStack gap={3} paddingBlockStart={2}>
-                              {memberNode.member.photo ? (
-                                <VStack maxWidth={220}>
-                                  <AspectRatio ratio={4 / 5} fit="cover">
-                                    <img
-                                      src={memberNode.member.photo}
-                                      alt={`Photo of ${memberNode.member.name}`}
-                                      loading="lazy"
-                                      decoding="async"
-                                    />
-                                  </AspectRatio>
-                                </VStack>
-                              ) : null}
+                            {(() => {
+                              const member = memberNode.member;
+                              const bio =
+                                member.bio?.trim() ||
+                                member.description?.trim() ||
+                                FALLBACK_BIO;
+                              const major = member.major?.trim();
+                              const academicTitle =
+                                member.academicTitle?.trim();
+                              const linkedinUrl = normalizeExternalUrl(
+                                member.linkedin,
+                              );
+                              const githubUrl = normalizeExternalUrl(
+                                member.github,
+                              );
+                              const hasSocialLinks = Boolean(
+                                linkedinUrl || githubUrl,
+                              );
 
-                              {memberNode.member.description?.trim() ? (
-                                <Text type="body" color="secondary" as="p">
-                                  {memberNode.member.description.trim()}
-                                </Text>
-                              ) : (
-                                <Text type="supporting" color="secondary">
-                                  {memberNode.member.title} · {activeProject.year}
-                                </Text>
-                              )}
-                            </VStack>
+                              return (
+                                <VStack gap={3} paddingBlockStart={2}>
+                                  {member.photo ? (
+                                    <VStack maxWidth={220}>
+                                      <AspectRatio ratio={4 / 5} fit="cover">
+                                        <img
+                                          src={member.photo}
+                                          alt={`Photo of ${member.name}`}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      </AspectRatio>
+                                    </VStack>
+                                  ) : null}
+
+                                  <Text type="body" color="secondary" as="p">
+                                    {bio}
+                                  </Text>
+
+                                  {major || academicTitle ? (
+                                    <MetadataList>
+                                      {major ? (
+                                        <MetadataListItem label="Major">
+                                          {major}
+                                        </MetadataListItem>
+                                      ) : (
+                                        <MetadataListItem label="Academic Title">
+                                          {academicTitle}
+                                        </MetadataListItem>
+                                      )}
+                                    </MetadataList>
+                                  ) : null}
+
+                                  {hasSocialLinks ? (
+                                    <HStack gap={2} wrap="wrap">
+                                      {linkedinUrl ? (
+                                        <Button
+                                          label="LinkedIn"
+                                          href={linkedinUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          variant="primary"
+                                          size="sm"
+                                          icon={
+                                            <Icon
+                                              icon="social:linkedin"
+                                              size="sm"
+                                            />
+                                          }
+                                          endContent={
+                                            <Icon
+                                              icon="externalLink"
+                                              size="sm"
+                                            />
+                                          }
+                                        />
+                                      ) : null}
+                                      {githubUrl ? (
+                                        <Button
+                                          label="GitHub"
+                                          href={githubUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          variant="primary"
+                                          size="sm"
+                                          icon={
+                                            <Icon
+                                              icon="social:github"
+                                              size="sm"
+                                            />
+                                          }
+                                          endContent={
+                                            <Icon
+                                              icon="externalLink"
+                                              size="sm"
+                                            />
+                                          }
+                                        />
+                                      ) : null}
+                                    </HStack>
+                                  ) : null}
+                                </VStack>
+                              );
+                            })()}
                           </Collapsible>
                         ))}
                       </CollapsibleGroup>
-
-                      <HStack gap={2} wrap="wrap">
-                        <Button
-                          label="Open Year Page"
-                          variant="secondary"
-                          href={`/archive/${activeProject.year}`}
-                        />
-                      </HStack>
                     </VStack>
                   ) : null}
 
