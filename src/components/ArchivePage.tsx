@@ -1,4 +1,4 @@
-import { useMemo, useState, type SVGProps } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SVGProps } from 'react';
 // Ensure Vite pre-bundles react-dom/client in dev mode so Astro's React island hydrator receives ESM exports.
 import 'react-dom/client';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
@@ -237,44 +237,82 @@ export function ArchivePage({ projects }: ArchivePageProps) {
     entries: [initialPath],
     index: 0,
   }));
+  const explorerRef = useRef<HTMLElement | null>(null);
   const [collapsedMemberId, setCollapsedMemberId] = useState<string | null>(null);
+  const [activeColIndex, setActiveColIndex] = useState<number>(() =>
+    Math.max(0, initialPath.length - 1),
+  );
 
   const selectedPath = historyState.entries[historyState.index] ?? [];
   const canGoBack = historyState.index > 0;
   const canGoForward = historyState.index < historyState.entries.length - 1;
 
-  const handleBack = () => {
-    setCollapsedMemberId(null);
-    setHistoryState((prev) =>
-      prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev,
-    );
-  };
+  const blurExplorerFocus = useCallback(() => {
+    const el = explorerRef.current;
+    if (!el) return;
+    el.dataset.tabNav = 'false';
+    if (
+      document.activeElement instanceof HTMLElement &&
+      el.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+  }, []);
 
-  const handleForward = () => {
-    setCollapsedMemberId(null);
-    setHistoryState((prev) =>
-      prev.index < prev.entries.length - 1
-        ? { ...prev, index: prev.index + 1 }
-        : prev,
-    );
-  };
-
-  const handleSelect = (colIndex: number, item: ExplorerNode) => {
-    setCollapsedMemberId(null);
-    setHistoryState((prev) => {
-      const current = prev.entries[prev.index] ?? [];
-      const nextPath = [...current.slice(0, colIndex), item.id];
-      if (item.type === 'folder' && item.children.length > 0) {
-        nextPath.push(item.children[0].id);
-      }
-      if (pathsEqual(nextPath, current)) return prev;
-      const truncated = prev.entries.slice(0, prev.index + 1);
-      return {
-        entries: [...truncated, nextPath],
-        index: truncated.length,
-      };
+  const scrollSelectedIntoView = useCallback((colIndex: number) => {
+    window.requestAnimationFrame(() => {
+      const selectedEl = explorerRef.current?.querySelector<HTMLElement>(
+        `[data-explorer-col="${colIndex}"] [aria-current="true"]`,
+      );
+      selectedEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
-  };
+  }, []);
+
+  const handleBack = useCallback(() => {
+    setCollapsedMemberId(null);
+    blurExplorerFocus();
+    setHistoryState((prev) => {
+      if (prev.index <= 0) return prev;
+      const nextIndex = prev.index - 1;
+      const nextPath = prev.entries[nextIndex] ?? [];
+      setActiveColIndex(Math.max(0, nextPath.length - 1));
+      return { ...prev, index: nextIndex };
+    });
+  }, [blurExplorerFocus]);
+
+  const handleForward = useCallback(() => {
+    setCollapsedMemberId(null);
+    blurExplorerFocus();
+    setHistoryState((prev) => {
+      if (prev.index >= prev.entries.length - 1) return prev;
+      const nextIndex = prev.index + 1;
+      const nextPath = prev.entries[nextIndex] ?? [];
+      setActiveColIndex(Math.max(0, nextPath.length - 1));
+      return { ...prev, index: nextIndex };
+    });
+  }, [blurExplorerFocus]);
+
+  const handleSelect = useCallback(
+    (colIndex: number, item: ExplorerNode) => {
+      setCollapsedMemberId(null);
+      setActiveColIndex(colIndex);
+      blurExplorerFocus();
+      setHistoryState((prev) => {
+        const current = prev.entries[prev.index] ?? [];
+        const nextPath = [...current.slice(0, colIndex), item.id];
+        if (item.type === 'folder' && item.children.length > 0) {
+          nextPath.push(item.children[0].id);
+        }
+        if (pathsEqual(nextPath, current)) return prev;
+        const truncated = prev.entries.slice(0, prev.index + 1);
+        return {
+          entries: [...truncated, nextPath],
+          index: truncated.length,
+        };
+      });
+    },
+    [blurExplorerFocus],
+  );
 
   const { columns, selectedNodes, selectedFile, activeYear, breadcrumbText } =
     useMemo(() => {
@@ -323,6 +361,126 @@ export function ArchivePage({ projects }: ArchivePageProps) {
         breadcrumbText: crumbs,
       };
     }, [tree, selectedPath]);
+
+  const clampedActiveCol = Math.min(activeColIndex, Math.max(0, columns.length - 1));
+
+  useEffect(() => {
+    const isEditable = (node: EventTarget | null): boolean => {
+      if (!(node instanceof HTMLElement)) return false;
+      const tag = node.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        node.isContentEditable
+      );
+    };
+
+    const handlePointerDown = () => {
+      if (explorerRef.current) {
+        explorerRef.current.dataset.tabNav = 'false';
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const explorer = explorerRef.current;
+      if (!explorer) return;
+
+      if (event.key === 'Tab') {
+        explorer.dataset.tabNav = 'true';
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (explorer.offsetParent === null) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (document.documentElement.dataset.mobileMenuOpen === 'true') return;
+      if (isEditable(event.target) || isEditable(document.activeElement)) return;
+
+      if (
+        event.key === 'ArrowUp' ||
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowLeft' ||
+        event.key === 'ArrowRight'
+      ) {
+        event.preventDefault();
+        explorer.dataset.tabNav = 'false';
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          const col = columns[clampedActiveCol];
+          if (!col || col.items.length === 0) return;
+          const foundIdx = col.items.findIndex(
+            (item) => item.id === col.selectedId,
+          );
+          const currentIdx = foundIdx === -1 ? 0 : foundIdx;
+          const nextIdx =
+            event.key === 'ArrowDown'
+              ? Math.min(col.items.length - 1, currentIdx + 1)
+              : Math.max(0, currentIdx - 1);
+          if (nextIdx !== currentIdx || foundIdx === -1) {
+            handleSelect(clampedActiveCol, col.items[nextIdx]);
+            scrollSelectedIntoView(clampedActiveCol);
+          }
+          return;
+        }
+
+        if (event.key === 'ArrowRight') {
+          if (clampedActiveCol < columns.length - 1) {
+            const nextColIdx = clampedActiveCol + 1;
+            const nextCol = columns[nextColIdx];
+            setActiveColIndex(nextColIdx);
+            if (!nextCol.selectedId && nextCol.items.length > 0) {
+              handleSelect(nextColIdx, nextCol.items[0]);
+            }
+            scrollSelectedIntoView(nextColIdx);
+          }
+          return;
+        }
+
+        if (event.key === 'ArrowLeft') {
+          if (clampedActiveCol > 0) {
+            const prevColIdx = clampedActiveCol - 1;
+            setActiveColIndex(prevColIdx);
+            scrollSelectedIntoView(prevColIdx);
+          }
+          return;
+        }
+      }
+
+      if (event.key === 'Escape') {
+        explorer.dataset.tabNav = 'false';
+        if (
+          document.activeElement instanceof HTMLElement &&
+          explorer.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (event.key === 'Enter' && explorer.dataset.tabNav !== 'true') {
+        explorer.dataset.tabNav = 'false';
+        if (
+          document.activeElement instanceof HTMLElement &&
+          explorer.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          document.activeElement.blur();
+        }
+      }
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [columns, clampedActiveCol, handleSelect, scrollSelectedIntoView]);
 
   const activeYearNode = useMemo(() => {
     if (!activeYear) return tree[0] ?? null;
@@ -411,7 +569,13 @@ export function ArchivePage({ projects }: ArchivePageProps) {
           height="100%"
           className="archive-explorer-section"
         >
-          <Card padding={0} className="archive-desktop-explorer">
+          <VStack
+            ref={explorerRef}
+            gap={0}
+            width="100%"
+            className="archive-desktop-explorer"
+          >
+            <Card padding={0} width="100%">
             <Layout
               height="auto"
               header={
@@ -468,6 +632,10 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                             padding={2}
                             variant="transparent"
                             dividers={showDivider ? ['end'] : undefined}
+                            data-explorer-col={colIndex}
+                            data-explorer-active={
+                              colIndex === clampedActiveCol ? 'true' : 'false'
+                            }
                           >
                             <List density="compact" hasDividers={false}>
                               {col.items.map((item) => {
@@ -739,7 +907,8 @@ export function ArchivePage({ projects }: ArchivePageProps) {
                 </LayoutContent>
               }
             />
-          </Card>
+            </Card>
+          </VStack>
 
           <VStack gap={3} width="100%" className="archive-mobile-explorer">
             <HStack
