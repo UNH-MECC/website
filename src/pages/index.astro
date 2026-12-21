@@ -2,11 +2,20 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { HomePage } from '../components/HomePage';
+import { INITIAL_INLINE_COUNT } from '../types/updates';
+import { loadSortedUpdates } from '../utils/updates.server';
 
 const teamEntry = (await getCollection('team'))[0];
 if (!teamEntry) throw new Error('Missing current team roster in details/MEMBERS.md');
 const members = teamEntry.data.members;
+const allUpdates = await loadSortedUpdates();
+const initialUpdates = allUpdates.slice(0, INITIAL_INLINE_COUNT);
 ---
 <BaseLayout title="UNH MECC" description="UNH's Marine Energy Collegiate Competition team.">
-  <HomePage client:idle members={members} />
+  <HomePage
+    client:idle
+    members={members}
+    initialUpdates={initialUpdates}
+    totalUpdates={allUpdates.length}
+  />
 </BaseLayout>

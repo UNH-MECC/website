@@ -32,6 +32,27 @@ const archive = defineCollection({
   }),
 });
 
-export const collections = { team, archive };
+const updateImageSchema = z.union([
+  z.string(),
+  z.object({
+    src: z.string().optional(),
+    alt: z.string().optional(),
+    caption: z.string().optional(),
+    mesh: z.enum(['ocean', 'sunset', 'orchid', 'lagoon']).optional(),
+  }),
+]);
+
+const updates = defineCollection({
+  loader: glob({ base: './details/updates', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    author: z.string().default('UNH MECC Team'),
+    images: z.array(updateImageSchema).default([]),
+    mesh: z.enum(['ocean', 'sunset', 'orchid', 'lagoon']).optional(),
+  }),
+});
+
+export const collections = { team, archive, updates };
 
 

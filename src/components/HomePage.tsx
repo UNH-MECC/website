@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Avatar } from '@astryxdesign/core/Avatar';
-import { Card } from '@astryxdesign/core/Card';
-import { Carousel } from '@astryxdesign/core/Carousel';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Section } from '@astryxdesign/core/Section';
-import { useSnapPaging } from '@astryxdesign/core/SnapPaging';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import type { UpdateArticle } from '../types/updates';
 import { TeamMemberModal } from './TeamMemberModal';
+import { UpdatesFeed } from './UpdatesFeed';
 
 export interface TeamMember {
   name: string;
@@ -28,16 +27,9 @@ export interface TeamMember {
 
 export interface HomePageProps {
   members: TeamMember[];
+  initialUpdates: UpdateArticle[];
+  totalUpdates: number;
 }
-
-const PROJECT_IMAGES: string[] = [];
-
-const PREVIEW_SLIDES = [
-  { id: 'ocean', label: 'Ocean Energy' },
-  { id: 'sunset', label: 'Prototype & Testing' },
-  { id: 'orchid', label: 'Systems Engineering' },
-  { id: 'lagoon', label: 'Marine Deployment' },
-] as const;
 
 const SPONSORS = [
   { name: 'U.S. Department of Energy', src: '/sponsors/doe.webp' },
@@ -45,8 +37,11 @@ const SPONSORS = [
   { name: 'University of New Hampshire', src: '/sponsors/unh.webp' },
 ];
 
-export function HomePage({ members }: HomePageProps) {
-  const snapPaging = useSnapPaging({ pages: 'item' });
+export function HomePage({
+  members,
+  initialUpdates,
+  totalUpdates,
+}: HomePageProps) {
   const [selectedMemberIndex, setSelectedMemberIndex] = useState<number | null>(
     null,
   );
@@ -75,50 +70,10 @@ export function HomePage({ members }: HomePageProps) {
         dividers={['bottom']}
         className="mecc-page-section"
       >
-        <Carousel
-          gap={0}
-          hasSnap={snapPaging}
-          hasButtons={
-            (PROJECT_IMAGES.length > 0
-              ? PROJECT_IMAGES.length
-              : PREVIEW_SLIDES.length) > 1
-          }
-          hasEdgeFade={false}
-          hasLoop
-          label="2027 UNH MECC project gallery"
-        >
-          {PROJECT_IMAGES.length > 0
-            ? PROJECT_IMAGES.map((src, index) => (
-                <AspectRatio key={`${src}-${index}`} ratio={16 / 9} fit="cover">
-                  <img
-                    src={src}
-                    alt={`2027 UNH MECC project photo ${index + 1}`}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : undefined}
-                    decoding="async"
-                  />
-                </AspectRatio>
-              ))
-            : PREVIEW_SLIDES.map((slide) => (
-                <AspectRatio key={slide.id} ratio={16 / 9}>
-                  <Card
-                    padding={6}
-                    width="100%"
-                    height="100%"
-                    data-carousel-mesh={slide.id}
-                  >
-                    <VStack height="100%" vAlign="center" hAlign="center" gap={1}>
-                      <Text type="label" color="primary">
-                        {slide.label}
-                      </Text>
-                      <Text type="supporting" color="secondary">
-                        Project imagery coming soon
-                      </Text>
-                    </VStack>
-                  </Card>
-                </AspectRatio>
-              ))}
-        </Carousel>
+        <UpdatesFeed
+          initialUpdates={initialUpdates}
+          totalUpdates={totalUpdates}
+        />
       </Section>
 
       <Section
