@@ -217,20 +217,20 @@ const UpdateArticleItem = memo(function UpdateArticleItem({
               ))}
             </VStack>
           ) : null}
-
-          {isPeeking ? (
-            <HStack hAlign="center" className="mecc-update-expand-row">
-              <Button
-                label="View more +"
-                variant="ghost"
-                size="sm"
-                isLoading={isLoadingMore}
-                onClick={onExpand}
-              />
-            </HStack>
-          ) : null}
         </VStack>
       </Grid>
+
+      {isPeeking ? (
+        <HStack hAlign="center" className="mecc-update-expand-row">
+          <Button
+            label="View more +"
+            variant="ghost"
+            size="sm"
+            isLoading={isLoadingMore}
+            onClick={onExpand}
+          />
+        </HStack>
+      ) : null}
     </VStack>
   );
 });
