@@ -635,7 +635,7 @@ export function SiteShell({
               </HStack>
             </ClickableCard>
 
-            <Card padding={3} className="mecc-mobile-nav-accordion">
+            <Card padding={0} className="mecc-mobile-nav-accordion">
               <Collapsible
                 trigger={
                   <Text type="label" color={isArchive ? 'accent' : 'primary'}>
@@ -645,7 +645,7 @@ export function SiteShell({
                 isOpen={isMobileArchiveOpen}
                 onOpenChange={setIsMobileArchiveOpen}
               >
-                <VStack gap={2} paddingBlockStart={3}>
+                <VStack gap={2} paddingInline={3} paddingBlockEnd={3}>
                   <ClickableCard
                     href="/archive"
                     label="Archive Explorer"
@@ -685,13 +685,13 @@ export function SiteShell({
               </Collapsible>
             </Card>
 
-            <Card padding={3} className="mecc-mobile-nav-accordion">
+            <Card padding={0} className="mecc-mobile-nav-accordion">
               <Collapsible
                 trigger={<Text type="label">Social</Text>}
                 isOpen={isMobileSocialOpen}
                 onOpenChange={setIsMobileSocialOpen}
               >
-                <VStack gap={2} paddingBlockStart={3}>
+                <VStack gap={2} paddingInline={3} paddingBlockEnd={3}>
                   <ClickableCard
                     href="https://github.com/UNH-MECC"
                     target="_blank"

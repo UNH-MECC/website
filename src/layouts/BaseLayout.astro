@@ -236,9 +236,16 @@ const archiveYears = (await getCollection('archive'))
         background-color: transparent !important;
         border: 1px solid var(--color-border);
       }
-      :global(.mecc-mobile-nav-row:hover),
-      :global(.mecc-mobile-nav-accordion .astryx-clickable-card:hover) {
-        background-color: var(--mega-hover-bg) !important;
+      :global(.mecc-mobile-nav-accordion .astryx-collapsible-trigger) {
+        padding: calc(var(--spacing-3) - var(--border-width, 1px));
+        outline-offset: -2px;
+      }
+      @media (hover: hover) {
+        :global(.mecc-mobile-nav-row:hover),
+        :global(.mecc-mobile-nav-accordion .astryx-collapsible-trigger:hover),
+        :global(.mecc-mobile-nav-accordion .astryx-clickable-card:hover) {
+          background-color: var(--mega-hover-bg) !important;
+        }
       }
       :global(.mecc-mobile-nav-accordion .astryx-clickable-card) {
         background-color: transparent !important;
