@@ -57,7 +57,21 @@
 }
 
 .mecc-update-expand-row {
-  margin-block-start: calc(var(--spacing-2) * -1);
+  margin-block-start: calc(var(--spacing-1) * -1);
+}
+
+.mecc-page-section > .astryx-section:has(.mecc-update-expand-row) {
+  padding-block-end: var(--spacing-6) !important;
+}
+
+@media (max-width: 767px) {
+  .mecc-update-expand-row {
+    margin-block-start: calc(var(--spacing-2) * -1);
+  }
+
+  .mecc-page-section > .astryx-section:has(.mecc-update-expand-row) {
+    padding-block-end: var(--spacing-4) !important;
+  }
 }
 
 /* Fibonacci / Golden-Ratio Bento Image Grid */
