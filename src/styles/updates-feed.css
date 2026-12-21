@@ -8,9 +8,6 @@
 
 .mecc-update-article {
   width: 100%;
-}
-
-.mecc-update-article[data-peeking="false"] {
   content-visibility: auto;
   contain: layout style;
   contain-intrinsic-block-size: auto 560px;
