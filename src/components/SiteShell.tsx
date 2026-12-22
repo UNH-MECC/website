@@ -7,7 +7,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentType,
   type ReactNode,
+  type SVGProps,
 } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { Button } from '@astryxdesign/core/Button';
@@ -17,7 +19,7 @@ import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Grid } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
-import { Icon } from '@astryxdesign/core/Icon';
+import { Icon, type IconName } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Section } from '@astryxdesign/core/Section';
 import { StackItem } from '@astryxdesign/core/Stack';
@@ -37,7 +39,68 @@ export interface SiteShellProps {
   children: ReactNode;
 }
 
-type MegaMenuKind = 'archive' | 'social';
+type MegaMenuKind = 'project' | 'archive' | 'social';
+
+function OutreachUsersIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="1em"
+      height="1em"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
+const PROJECT_NAV_ITEMS: Array<{
+  label: string;
+  href: string;
+  icon: IconName | ComponentType<SVGProps<SVGSVGElement>>;
+}> = [
+  {
+    label: 'Overview',
+    href: '/',
+    icon: 'viewColumns',
+  },
+  {
+    label: 'Design & Build',
+    href: '/project/design-build',
+    icon: 'wrench',
+  },
+  {
+    label: 'Testing',
+    href: '/project/testing',
+    icon: 'checkDouble',
+  },
+  {
+    label: 'Outreach',
+    href: '/project/outreach',
+    icon: OutreachUsersIcon,
+  },
+];
+
+function isProjectItemActive(activePath: string, href: string): boolean {
+  if (href === '/') {
+    return activePath === '/' || activePath === '/index.html';
+  }
+  return (
+    activePath === href ||
+    activePath === `${href}.html` ||
+    activePath === `${href}/`
+  );
+}
 
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -57,7 +120,7 @@ export function SiteShell({
   children,
 }: SiteShellProps) {
   const [activeMenu, setActiveMenu] = useState<MegaMenuKind | null>(null);
-  const [renderedMenu, setRenderedMenu] = useState<MegaMenuKind>('archive');
+  const [renderedMenu, setRenderedMenu] = useState<MegaMenuKind>('project');
   const [isSocialPinned, setIsSocialPinned] = useState(false);
   const [colorMode, setColorMode] = useState<'light' | 'dark'>(() => {
     if (typeof document !== 'undefined') {
@@ -69,6 +132,7 @@ export function SiteShell({
     return 'dark';
   });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileProjectOpen, setIsMobileProjectOpen] = useState(false);
   const [isMobileArchiveOpen, setIsMobileArchiveOpen] = useState(false);
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -120,7 +184,7 @@ export function SiteShell({
 
   const openMenu = useCallback((menu: MegaMenuKind) => {
     window.clearTimeout(closeTimerRef.current);
-    if (menu === 'archive') {
+    if (menu !== 'social') {
       isSocialPinnedRef.current = false;
       setIsSocialPinned(false);
     }
@@ -147,6 +211,7 @@ export function SiteShell({
 
   const closeMobileMenu = useCallback(() => {
     setIsMobileMenuOpen(false);
+    setIsMobileProjectOpen(false);
     setIsMobileArchiveOpen(false);
     setIsMobileSocialOpen(false);
   }, []);
@@ -316,6 +381,12 @@ export function SiteShell({
     };
   }, [isMobileMenuOpen, closeMobileMenu, syncMobileDrawerTop]);
 
+  const isProject =
+    activePath === '/' ||
+    activePath === '/index.html' ||
+    activePath === '/project' ||
+    activePath === '/project.html' ||
+    activePath.startsWith('/project/');
   const isArchive =
     activePath === '/archive' ||
     activePath === '/archive.html' ||
@@ -338,11 +409,18 @@ export function SiteShell({
             centerContent={
               <>
                 <TopNavItem
-                  label="Overview"
+                  label="Project"
                   href="/"
-                  isSelected={!isArchive && !isContact}
-                  onMouseEnter={closeImmediately}
-                />
+                  isSelected={isProject}
+                  aria-expanded={activeMenu === 'project'}
+                  onMouseEnter={() => openMenu('project')}
+                  onMouseLeave={scheduleClose}
+                >
+                  <HStack gap={1} vAlign="center">
+                    <Text type="label" color="inherit">Project</Text>
+                    <Icon icon="chevronDown" size="sm" color="inherit" />
+                  </HStack>
+                </TopNavItem>
                 <TopNavItem
                   label="Archive"
                   href="/archive"
@@ -457,12 +535,19 @@ export function SiteShell({
         >
           <HStack className="mecc-floating-nav-links" gap={1} vAlign="center">
             <TopNavItem
-              label="Overview"
+              label="Project"
               href="/"
-              isSelected={!isArchive && !isContact}
+              isSelected={isProject}
+              aria-expanded={activeMenu === 'project'}
               tabIndex={isScrolled ? undefined : -1}
-              onMouseEnter={closeImmediately}
-            />
+              onMouseEnter={() => openMenu('project')}
+              onMouseLeave={scheduleClose}
+            >
+              <HStack gap={1} vAlign="center">
+                <Text type="label" color="inherit">Project</Text>
+                <Icon icon="chevronDown" size="sm" color="inherit" />
+              </HStack>
+            </TopNavItem>
             <TopNavItem
               label="Archive"
               href="/archive"
@@ -517,7 +602,23 @@ export function SiteShell({
           <VStack ref={innerRef} className="mecc-mega-panel" gap={0}>
             <VStack ref={measureRef} padding={2} gap={2}>
               <VStack key={renderedMenu} className="mecc-mega-content" gap={0}>
-                {renderedMenu === 'archive' ? (
+                {renderedMenu === 'project' ? (
+                  <Grid columns={2} gap={2}>
+                    {PROJECT_NAV_ITEMS.map((item) => (
+                      <ClickableCard
+                        key={item.href}
+                        href={item.href}
+                        label={item.label}
+                        padding={3}
+                      >
+                        <HStack gap={2} vAlign="center" wrap="nowrap" height="100%">
+                          <Icon icon={item.icon} size="md" color="blue" />
+                          <Text type="label" maxLines={1}>{item.label}</Text>
+                        </HStack>
+                      </ClickableCard>
+                    ))}
+                  </Grid>
+                ) : renderedMenu === 'archive' ? (
                   <HStack gap={2} vAlign="stretch" wrap="nowrap">
                     <StackItem size="fill">
                       <Grid columns={2} gap={2} height="100%">
@@ -565,33 +666,23 @@ export function SiteShell({
                     <ClickableCard
                       href="https://github.com/UNH-MECC"
                       target="_blank"
-                      label="GitHub: Code & competition repositories"
+                      label="GitHub"
                       padding={3}
                     >
-                      <HStack gap={2} vAlign="center">
+                      <HStack gap={2} vAlign="center" wrap="nowrap" height="100%">
                         <Icon icon="social:github" size="md" color="blue" />
-                        <VStack gap={0.5}>
-                          <Text type="label">GitHub</Text>
-                          <Text type="supporting" color="secondary">
-                            Code & competition repositories
-                          </Text>
-                        </VStack>
+                        <Text type="label" maxLines={1}>GitHub</Text>
                       </HStack>
                     </ClickableCard>
                     <ClickableCard
                       href="https://www.instagram.com/unhmecc"
                       target="_blank"
-                      label="Instagram: Team updates & competition photos"
+                      label="Instagram"
                       padding={3}
                     >
-                      <HStack gap={2} vAlign="center">
+                      <HStack gap={2} vAlign="center" wrap="nowrap" height="100%">
                         <Icon icon="social:instagram" size="md" color="blue" />
-                        <VStack gap={0.5}>
-                          <Text type="label">Instagram</Text>
-                          <Text type="supporting" color="secondary">
-                            Team updates & competition photos
-                          </Text>
-                        </VStack>
+                        <Text type="label" maxLines={1}>Instagram</Text>
                       </HStack>
                     </ClickableCard>
                   </Grid>
@@ -620,20 +711,43 @@ export function SiteShell({
             as="nav"
             aria-label="Mobile navigation links"
           >
-            <ClickableCard
-              href="/"
-              label="Overview"
-              padding={3}
-              className="mecc-mobile-nav-row"
-              onClick={closeMobileMenu}
-            >
-              <HStack gap={2} hAlign="between" vAlign="center">
-                <Text type="label" color={!isArchive && !isContact ? 'accent' : 'primary'}>
-                  Overview
-                </Text>
-                <Icon icon="chevronRight" size="sm" color="secondary" />
-              </HStack>
-            </ClickableCard>
+            <Card padding={0} className="mecc-mobile-nav-accordion">
+              <Collapsible
+                trigger={
+                  <Text type="label" color={isProject ? 'accent' : 'primary'}>
+                    Project
+                  </Text>
+                }
+                isOpen={isMobileProjectOpen}
+                onOpenChange={setIsMobileProjectOpen}
+              >
+                <VStack gap={2} paddingInline={3} paddingBlockEnd={3}>
+                  {PROJECT_NAV_ITEMS.map((item) => (
+                    <ClickableCard
+                      key={item.href}
+                      href={item.href}
+                      label={item.label}
+                      padding={3}
+                      onClick={closeMobileMenu}
+                    >
+                      <HStack gap={3} vAlign="center">
+                        <Icon icon={item.icon} size="sm" color="blue" />
+                        <Text
+                          type="label"
+                          color={
+                            isProjectItemActive(activePath, item.href)
+                              ? 'accent'
+                              : 'primary'
+                          }
+                        >
+                          {item.label}
+                        </Text>
+                      </HStack>
+                    </ClickableCard>
+                  ))}
+                </VStack>
+              </Collapsible>
+            </Card>
 
             <Card padding={0} className="mecc-mobile-nav-accordion">
               <Collapsible
@@ -695,35 +809,25 @@ export function SiteShell({
                   <ClickableCard
                     href="https://github.com/UNH-MECC"
                     target="_blank"
-                    label="GitHub: Code & competition repositories"
+                    label="GitHub"
                     padding={3}
                     onClick={closeMobileMenu}
                   >
                     <HStack gap={3} vAlign="center">
                       <Icon icon="social:github" size="sm" color="blue" />
-                      <VStack gap={0.5}>
-                        <Text type="label">GitHub</Text>
-                        <Text type="supporting" color="secondary">
-                          Code &amp; competition repositories
-                        </Text>
-                      </VStack>
+                      <Text type="label">GitHub</Text>
                     </HStack>
                   </ClickableCard>
                   <ClickableCard
                     href="https://www.instagram.com/unhmecc"
                     target="_blank"
-                    label="Instagram: Team updates & competition photos"
+                    label="Instagram"
                     padding={3}
                     onClick={closeMobileMenu}
                   >
                     <HStack gap={3} vAlign="center">
                       <Icon icon="social:instagram" size="sm" color="blue" />
-                      <VStack gap={0.5}>
-                        <Text type="label">Instagram</Text>
-                        <Text type="supporting" color="secondary">
-                          Team updates &amp; competition photos
-                        </Text>
-                      </VStack>
+                      <Text type="label">Instagram</Text>
                     </HStack>
                   </ClickableCard>
                 </VStack>

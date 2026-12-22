@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ProjectSectionPage } from '../../components/ProjectSectionPage';
+
+const articles = [
+  {
+    heading: 'Wave Tank Trials & Instrumentation',
+    date: 'November 28, 2026',
+    author: 'UNH MECC Team',
+    images: [
+      {
+        alt: 'Wave Tank Test Campaign',
+        caption: 'Regular and irregular sea-state sweeps',
+        mesh: 'lagoon' as const,
+      },
+      {
+        alt: 'Instrumentation Setup',
+        caption: 'Motion tracking and load-cell logging',
+        mesh: 'ocean' as const,
+      },
+    ],
+    paragraphs: [
+      'Scaled tank testing validates hydrodynamic response, mooring loads, and energy capture efficiency against numerical models across a matrix of wave heights and periods. Synchronized wave probes, motion sensors, and electrical logging keep every run traceable.',
+      'Campaign logs, plots, and comparison notes from the UNH Chase Ocean Engineering Lab will be shared here as test windows conclude.',
+    ],
+  },
+  {
+    heading: 'Benchtop PTO Validation',
+    date: 'November 10, 2026',
+    author: 'UNH MECC Team',
+    images: [
+      {
+        alt: 'Benchtop PTO Rig',
+        caption: 'Controlled torque and duty-cycle verification',
+        mesh: 'sunset' as const,
+      },
+    ],
+    paragraphs: [
+      'Before moving into the tank, the power take-off and power electronics undergo repeatable benchtop trials to verify mechanical losses, thermal margins, and protection logic under simulated oscillating loads.',
+      'Test plans, efficiency curves, and failure-mode takeaways will be posted here to document how hardware iterations improve reliability.',
+    ],
+  },
+];
+---
+<BaseLayout
+  title="Testing — UNH MECC"
+  description="Bench validation, wave tank trials, and performance data for the 2027 UNH MECC project."
+>
+  <ProjectSectionPage client:idle title="Testing" articles={articles} />
+</BaseLayout>
