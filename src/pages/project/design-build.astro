@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ProjectSectionPage } from '../../components/ProjectSectionPage';
+
+const articles = [
+  {
+    heading: 'Mechanical & Hull Architecture',
+    date: 'December 15, 2026',
+    author: 'UNH MECC Team',
+    images: [
+      {
+        alt: 'Hull Architecture Layout',
+        caption: 'Primary float geometry and structural framing',
+        mesh: 'ocean' as const,
+      },
+      {
+        alt: 'Mooring & Assembly CAD',
+        caption: 'Subsystem integration tolerances',
+        mesh: 'lagoon' as const,
+      },
+    ],
+    paragraphs: [
+      'The 2027 wave energy converter hull is being developed to balance hydrodynamic capture, survivability, and straightforward fabrication in the UNH machine shops. Structural sub-assemblies are modular so teams can iterate on seals, bearings, and mounting hardware without rebuilding the primary frame.',
+      'Detailed CAD snapshots, material selections, and fabrication milestones will be published here as the mechanical build transitions from design reviews into machining and assembly.',
+    ],
+  },
+  {
+    heading: 'Power Take-Off & Controls',
+    date: 'November 10, 2026',
+    author: 'UNH MECC Team',
+    images: [
+      {
+        alt: 'PTO & Controls Stack',
+        caption: 'Power conversion, sensing, and embedded telemetry',
+        mesh: 'orchid' as const,
+      },
+    ],
+    paragraphs: [
+      'Electrical and controls development focuses on reliable power conditioning, real-time telemetry, and repeatable damping control across representative wave periods. Sensor harnesses and enclosures are packaged for quick inspection between bench runs and tank deployments.',
+      'Schematics, firmware architecture notes, and bench integration photos will be added as each subsystem clears bring-up and safety checks.',
+    ],
+  },
+];
+---
+<BaseLayout
+  title="Design & Build — UNH MECC"
+  description="Mechanical, electrical, and control system design and fabrication for the 2027 UNH MECC wave energy converter."
+>
+  <ProjectSectionPage client:idle title="Design & Build" articles={articles} />
+</BaseLayout>

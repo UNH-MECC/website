@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ProjectSectionPage } from '../../components/ProjectSectionPage';
+
+const articles = [
+  {
+    heading: 'STEM Education & Community Events',
+    date: 'December 5, 2026',
+    author: 'UNH MECC Team',
+    images: [
+      {
+        alt: 'Community Outreach Events',
+        caption: 'Hands-on marine energy demonstrations',
+        mesh: 'sunset' as const,
+      },
+      {
+        alt: 'K–12 STEM Workshops',
+        caption: 'Interactive wave and generator kits',
+        mesh: 'orchid' as const,
+      },
+    ],
+    paragraphs: [
+      'Our outreach program connects K–12 students, campus visitors, and local coastal communities with marine renewable energy through hands-on demonstrations and accessible explanations of how ocean waves generate electricity.',
+      'Recaps, classroom materials, and photos from workshops and campus showcases will be published here throughout the competition year.',
+    ],
+  },
+  {
+    heading: 'Industry & Marine Energy Engagement',
+    date: 'October 22, 2026',
+    author: 'UNH MECC Team',
+    images: [
+      {
+        alt: 'Stakeholder Briefings',
+        caption: 'Partner conversations and competition showcases',
+        mesh: 'ocean' as const,
+      },
+    ],
+    paragraphs: [
+      'Beyond the classroom, the team shares project progress with marine energy researchers, industry mentors, and prospective sponsors to gather feedback on real-world deployment challenges and career pathways.',
+      'Event highlights, presentation takeaways, and partner spotlights will be added here as the season progresses.',
+    ],
+  },
+];
+---
+<BaseLayout
+  title="Outreach — UNH MECC"
+  description="Community engagement, STEM education, and marine energy outreach initiatives led by the 2027 UNH MECC team."
+>
+  <ProjectSectionPage client:idle title="Outreach" articles={articles} />
+</BaseLayout>
