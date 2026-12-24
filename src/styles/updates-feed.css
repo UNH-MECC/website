@@ -26,12 +26,10 @@
 }
 
 .mecc-update-body p {
-  text-align: justify;
-  text-justify: auto;
+  text-align: left;
   text-wrap: pretty;
-  -webkit-hyphens: auto;
-  hyphens: auto;
-  hyphenate-limit-chars: 6 3 2;
+  -webkit-hyphens: none;
+  hyphens: none;
 }
 
 @media (max-width: 767px) {
