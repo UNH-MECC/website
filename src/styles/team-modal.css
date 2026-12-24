@@ -187,9 +187,8 @@ dialog.astryx-dialog.mecc-team-dialog:focus-visible,
   transition: background-color 140ms ease;
 }
 
-.mecc-team-grid > .astryx-clickable-card:hover,
 .mecc-team-grid > .astryx-clickable-card:focus-visible {
-  background-color: var(--mega-hover-bg) !important;
+  background-color: var(--color-overlay-hover) !important;
 }
 
 .mecc-team-grid > .astryx-clickable-card:hover .astryx-avatar-fallback {

@@ -17,10 +17,12 @@ import { Card } from '@astryxdesign/core/Card';
 import { Center } from '@astryxdesign/core/Center';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
+import { Divider } from '@astryxdesign/core/Divider';
 import { Grid } from '@astryxdesign/core/Grid';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon, type IconName } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
+import { Link } from '@astryxdesign/core/Link';
 import { Section } from '@astryxdesign/core/Section';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -66,26 +68,31 @@ function OutreachUsersIcon(props: SVGProps<SVGSVGElement>) {
 
 const PROJECT_NAV_ITEMS: Array<{
   label: string;
+  description: string;
   href: string;
   icon: IconName | ComponentType<SVGProps<SVGSVGElement>>;
 }> = [
   {
     label: 'Overview',
+    description: '2027 updates, team roster, and sponsors',
     href: '/',
     icon: 'viewColumns',
   },
   {
     label: 'Design & Build',
+    description: 'Hull architecture, PTO, and controls',
     href: '/project/design-build',
     icon: 'wrench',
   },
   {
     label: 'Testing',
+    description: 'Wave tank trials and benchtop validation',
     href: '/project/testing',
     icon: 'checkDouble',
   },
   {
     label: 'Outreach',
+    description: 'STEM workshops and community events',
     href: '/project/outreach',
     icon: OutreachUsersIcon,
   },
@@ -102,8 +109,91 @@ function isProjectItemActive(activePath: string, href: string): boolean {
   );
 }
 
+const MOBILE_NAV_SECTIONS_STORAGE_KEY = 'mecc-mobile-nav-sections';
+
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+function MobileNavCollapsible({
+  trigger,
+  isOpen,
+  onOpenChange,
+  children,
+}: {
+  trigger: ReactNode;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  children: ReactNode;
+}) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const hasMountedRef = useRef(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const contentEl = rootRef.current?.querySelector<HTMLElement>(
+      '.astryx-collapsible-content',
+    );
+    const innerEl = contentEl?.firstElementChild as HTMLElement | null;
+    if (!contentEl || !innerEl) {
+      return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    if (!hasMountedRef.current || prefersReducedMotion) {
+      hasMountedRef.current = true;
+      contentEl.style.height = isOpen ? 'auto' : '0px';
+      contentEl.style.visibility = isOpen ? 'visible' : 'hidden';
+      return;
+    }
+
+    contentEl.style.visibility = 'visible';
+
+    const startHeight = contentEl.getBoundingClientRect().height;
+    const targetHeight = isOpen ? innerEl.scrollHeight : 0;
+
+    if (Math.round(startHeight) === Math.round(targetHeight)) {
+      contentEl.style.height = isOpen ? 'auto' : '0px';
+      contentEl.style.visibility = isOpen ? 'visible' : 'hidden';
+      return;
+    }
+
+    contentEl.style.transition = 'none';
+    contentEl.style.height = `${startHeight}px`;
+    void contentEl.offsetHeight;
+    contentEl.style.transition = '';
+    contentEl.style.height = `${targetHeight}px`;
+
+    const handleTransitionEnd = (event: TransitionEvent) => {
+      if (event.target !== contentEl || event.propertyName !== 'height') {
+        return;
+      }
+      if (isOpen) {
+        contentEl.style.height = 'auto';
+      } else {
+        contentEl.style.visibility = 'hidden';
+      }
+    };
+
+    contentEl.addEventListener('transitionend', handleTransitionEnd);
+    return () => {
+      contentEl.removeEventListener('transitionend', handleTransitionEnd);
+    };
+  }, [isOpen]);
+
+  return (
+    <Collapsible
+      ref={rootRef}
+      className="mecc-mobile-nav-collapsible"
+      trigger={trigger}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+    >
+      {children}
+    </Collapsible>
+  );
+}
 
 function applyDocumentTheme(mode: 'light' | 'dark') {
   document.documentElement.dataset.theme = mode;
@@ -135,6 +225,7 @@ export function SiteShell({
   const [isMobileProjectOpen, setIsMobileProjectOpen] = useState(false);
   const [isMobileArchiveOpen, setIsMobileArchiveOpen] = useState(false);
   const [isMobileSocialOpen, setIsMobileSocialOpen] = useState(false);
+  const hasRestoredMobileSectionsRef = useRef(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const isSocialPinnedRef = useRef(false);
@@ -209,20 +300,68 @@ export function SiteShell({
     setActiveMenu(null);
   }, []);
 
+  useIsomorphicLayoutEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(MOBILE_NAV_SECTIONS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<{
+          project: unknown;
+          archive: unknown;
+          social: unknown;
+        }>;
+        if (typeof parsed.project === 'boolean') {
+          setIsMobileProjectOpen(parsed.project);
+        }
+        if (typeof parsed.archive === 'boolean') {
+          setIsMobileArchiveOpen(parsed.archive);
+        }
+        if (typeof parsed.social === 'boolean') {
+          setIsMobileSocialOpen(parsed.social);
+        }
+      }
+    } catch {
+      // Ignore storage access or parse errors.
+    }
+    hasRestoredMobileSectionsRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hasRestoredMobileSectionsRef.current) {
+      return;
+    }
+    try {
+      window.sessionStorage.setItem(
+        MOBILE_NAV_SECTIONS_STORAGE_KEY,
+        JSON.stringify({
+          project: isMobileProjectOpen,
+          archive: isMobileArchiveOpen,
+          social: isMobileSocialOpen,
+        }),
+      );
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, [isMobileProjectOpen, isMobileArchiveOpen, isMobileSocialOpen]);
+
   const closeMobileMenu = useCallback(() => {
     setIsMobileMenuOpen(false);
-    setIsMobileProjectOpen(false);
-    setIsMobileArchiveOpen(false);
-    setIsMobileSocialOpen(false);
   }, []);
 
   const syncMobileDrawerTop = useCallback(() => {
     const headerEl = document.querySelector<HTMLElement>('.astryx-app-shell-header');
-    const drawerEl = mobileDrawerRef.current;
-    if (!headerEl || !drawerEl) {
+    if (!headerEl) {
       return;
     }
-    const bottom = Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom));
+    const rect = headerEl.getBoundingClientRect();
+    document.documentElement.style.setProperty(
+      '--mobile-header-height',
+      `${Math.round(rect.height)}px`,
+    );
+    const drawerEl = mobileDrawerRef.current;
+    if (!drawerEl) {
+      return;
+    }
+    const bottom = Math.max(0, Math.round(rect.bottom));
     drawerEl.style.setProperty('--mobile-drawer-top', `${bottom}px`);
   }, []);
 
@@ -303,6 +442,19 @@ export function SiteShell({
     };
   }, [isSocialPinned, closeImmediately]);
 
+  useIsomorphicLayoutEffect(() => {
+    syncMobileDrawerTop();
+    const headerEl = document.querySelector<HTMLElement>('.astryx-app-shell-header');
+    if (!headerEl || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(syncMobileDrawerTop);
+    observer.observe(headerEl);
+    return () => {
+      observer.disconnect();
+    };
+  }, [syncMobileDrawerTop]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -311,17 +463,23 @@ export function SiteShell({
     };
 
     const handleScroll = () => {
+      if (document.documentElement.dataset.mobileMenuOpen === 'true') {
+        return;
+      }
       setIsScrolled(window.scrollY > 64);
+      document.documentElement.dataset.mobileScrolled =
+        window.scrollY > 8 ? 'true' : 'false';
       closeImmediately();
     };
 
-    setIsScrolled(window.scrollY > 64);
+    handleScroll();
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('scroll', handleScroll);
       window.clearTimeout(closeTimerRef.current);
+      delete document.documentElement.dataset.mobileScrolled;
     };
   }, [closeImmediately]);
 
@@ -376,6 +534,7 @@ export function SiteShell({
         window.scrollTo(0, scrollY);
         html.style.scrollBehavior = previousScrollBehavior;
       }
+      html.dataset.mobileScrolled = scrollY > 8 ? 'true' : 'false';
       desktopQuery.removeEventListener('change', handleViewportChange);
       window.removeEventListener('keydown', handleDrawerKeyDown);
     };
@@ -463,12 +622,12 @@ export function SiteShell({
                   ref={mobileMenuTriggerRef}
                   className="mecc-mobile-menu-trigger"
                   variant="ghost"
-                  size="md"
+                  size="lg"
                   icon={
                     <svg
                       viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
+                      width="26"
+                      height="26"
                       fill="none"
                       aria-hidden="true"
                       className="mecc-hamburger-svg"
@@ -705,143 +864,237 @@ export function SiteShell({
           data-open={isMobileMenuOpen ? 'true' : 'false'}
         >
           <VStack
-            gap={3}
-            padding={4}
+            gap={0}
+            paddingInline={4}
+            paddingBlockStart={0}
+            paddingBlockEnd={4}
+            vAlign="between"
             className="mecc-mobile-drawer-body"
             as="nav"
             aria-label="Mobile navigation links"
           >
-            <Card padding={0} className="mecc-mobile-nav-accordion">
-              <Collapsible
+            <VStack gap={0} className="mecc-mobile-nav-sections">
+              <MobileNavCollapsible
                 trigger={
-                  <Text type="label" color={isProject ? 'accent' : 'primary'}>
+                  <Text type="label" size="lg" color={isProject ? 'accent' : 'primary'}>
                     Project
                   </Text>
                 }
                 isOpen={isMobileProjectOpen}
                 onOpenChange={setIsMobileProjectOpen}
               >
-                <VStack gap={2} paddingInline={3} paddingBlockEnd={3}>
+                <VStack
+                  gap={1}
+                  paddingBlockEnd={3}
+                  className="mecc-mobile-nav-list"
+                >
                   {PROJECT_NAV_ITEMS.map((item) => (
-                    <ClickableCard
+                    <Link
                       key={item.href}
                       href={item.href}
                       label={item.label}
-                      padding={3}
+                      display="block"
+                      color={
+                        isProjectItemActive(activePath, item.href)
+                          ? 'accent'
+                          : 'primary'
+                      }
+                      className="mecc-mobile-nav-link"
                       onClick={closeMobileMenu}
                     >
-                      <HStack gap={3} vAlign="center">
-                        <Icon icon={item.icon} size="sm" color="blue" />
+                      <VStack gap={0.5}>
                         <Text
                           type="label"
-                          color={
-                            isProjectItemActive(activePath, item.href)
-                              ? 'accent'
-                              : 'primary'
-                          }
+                          size="base"
+                          color="inherit"
+                          className="mecc-mobile-nav-sub-title"
                         >
                           {item.label}
                         </Text>
-                      </HStack>
-                    </ClickableCard>
+                        <Text
+                          type="supporting"
+                          size="sm"
+                          color="secondary"
+                          className="mecc-mobile-nav-sub-desc"
+                        >
+                          {item.description}
+                        </Text>
+                      </VStack>
+                    </Link>
                   ))}
                 </VStack>
-              </Collapsible>
-            </Card>
+              </MobileNavCollapsible>
 
-            <Card padding={0} className="mecc-mobile-nav-accordion">
-              <Collapsible
+              <Divider />
+
+              <MobileNavCollapsible
                 trigger={
-                  <Text type="label" color={isArchive ? 'accent' : 'primary'}>
+                  <Text type="label" size="lg" color={isArchive ? 'accent' : 'primary'}>
                     Archive
                   </Text>
                 }
                 isOpen={isMobileArchiveOpen}
                 onOpenChange={setIsMobileArchiveOpen}
               >
-                <VStack gap={2} paddingInline={3} paddingBlockEnd={3}>
-                  <ClickableCard
+                <VStack
+                  gap={1}
+                  paddingBlockEnd={3}
+                  className="mecc-mobile-nav-list"
+                >
+                  <Link
                     href="/archive"
                     label="Archive Explorer"
-                    padding={3}
+                    display="block"
+                    color={
+                      activePath === '/archive' ||
+                      activePath === '/archive.html' ||
+                      activePath === '/archive/'
+                        ? 'accent'
+                        : 'primary'
+                    }
+                    className="mecc-mobile-nav-link"
                     onClick={closeMobileMenu}
                   >
-                    <HStack gap={2} hAlign="between" vAlign="center">
-                      <VStack gap={0.5}>
-                        <Text type="label">Archive Explorer</Text>
-                        <Text type="supporting" color="secondary">
-                          Browse all competition years, rosters, and media
-                        </Text>
-                      </VStack>
-                      <Icon icon="chevronRight" size="sm" color="secondary" />
-                    </HStack>
-                  </ClickableCard>
+                    <VStack gap={0.5}>
+                      <Text
+                        type="label"
+                        size="base"
+                        color="inherit"
+                        className="mecc-mobile-nav-sub-title"
+                      >
+                        Archive Explorer
+                      </Text>
+                      <Text
+                        type="supporting"
+                        size="sm"
+                        color="secondary"
+                        className="mecc-mobile-nav-sub-desc"
+                      >
+                        Browse all competition years, rosters, and media
+                      </Text>
+                    </VStack>
+                  </Link>
                   {archiveYears.map((entry) => (
-                    <ClickableCard
+                    <Link
                       key={entry.year}
                       href={`/archive/${entry.year}`}
                       label={`Open ${entry.year}: ${entry.projectTitle}`}
-                      padding={3}
+                      display="block"
+                      color={
+                        isProjectItemActive(activePath, `/archive/${entry.year}`)
+                          ? 'accent'
+                          : 'primary'
+                      }
+                      className="mecc-mobile-nav-link"
                       onClick={closeMobileMenu}
                     >
-                      <HStack gap={3} vAlign="center">
-                        <Icon icon="calendar" size="sm" color="blue" />
-                        <VStack gap={0.5}>
-                          <Text type="label">{entry.year}</Text>
-                          <Text type="supporting" color="secondary">
-                            {entry.projectTitle}
-                          </Text>
-                        </VStack>
-                      </HStack>
-                    </ClickableCard>
+                      <VStack gap={0.5}>
+                        <Text
+                          type="label"
+                          size="base"
+                          color="inherit"
+                          className="mecc-mobile-nav-sub-title"
+                        >
+                          {entry.year}
+                        </Text>
+                        <Text
+                          type="supporting"
+                          size="sm"
+                          color="secondary"
+                          className="mecc-mobile-nav-sub-desc"
+                        >
+                          {entry.projectTitle}
+                        </Text>
+                      </VStack>
+                    </Link>
                   ))}
                 </VStack>
-              </Collapsible>
-            </Card>
+              </MobileNavCollapsible>
 
-            <Card padding={0} className="mecc-mobile-nav-accordion">
-              <Collapsible
-                trigger={<Text type="label">Social</Text>}
+              <Divider />
+
+              <MobileNavCollapsible
+                trigger={<Text type="label" size="lg">Social</Text>}
                 isOpen={isMobileSocialOpen}
                 onOpenChange={setIsMobileSocialOpen}
               >
-                <VStack gap={2} paddingInline={3} paddingBlockEnd={3}>
-                  <ClickableCard
+                <VStack
+                  gap={1}
+                  paddingBlockEnd={3}
+                  className="mecc-mobile-nav-list"
+                >
+                  <Link
                     href="https://github.com/UNH-MECC"
-                    target="_blank"
                     label="GitHub"
-                    padding={3}
-                    onClick={closeMobileMenu}
-                  >
-                    <HStack gap={3} vAlign="center">
-                      <Icon icon="social:github" size="sm" color="blue" />
-                      <Text type="label">GitHub</Text>
-                    </HStack>
-                  </ClickableCard>
-                  <ClickableCard
-                    href="https://www.instagram.com/unhmecc"
                     target="_blank"
-                    label="Instagram"
-                    padding={3}
+                    rel="noopener noreferrer"
+                    display="block"
+                    color="primary"
+                    className="mecc-mobile-nav-link"
                     onClick={closeMobileMenu}
                   >
-                    <HStack gap={3} vAlign="center">
-                      <Icon icon="social:instagram" size="sm" color="blue" />
-                      <Text type="label">Instagram</Text>
-                    </HStack>
-                  </ClickableCard>
+                    <VStack gap={0.5}>
+                      <Text
+                        type="label"
+                        size="base"
+                        color="inherit"
+                        className="mecc-mobile-nav-sub-title"
+                      >
+                        GitHub
+                      </Text>
+                      <Text
+                        type="supporting"
+                        size="sm"
+                        color="secondary"
+                        className="mecc-mobile-nav-sub-desc"
+                      >
+                        Code & competition respositories
+                      </Text>
+                    </VStack>
+                  </Link>
+                  <Link
+                    href="https://www.instagram.com/unhmecc"
+                    label="Instagram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    display="block"
+                    color="primary"
+                    className="mecc-mobile-nav-link"
+                    onClick={closeMobileMenu}
+                  >
+                    <VStack gap={0.5}>
+                      <Text
+                        type="label"
+                        size="base"
+                        color="inherit"
+                        className="mecc-mobile-nav-sub-title"
+                      >
+                        Instagram
+                      </Text>
+                      <Text
+                        type="supporting"
+                        size="sm"
+                        color="secondary"
+                        className="mecc-mobile-nav-sub-desc"
+                      >
+                        Team updates & competition photos
+                      </Text>
+                    </VStack>
+                  </Link>
                 </VStack>
-              </Collapsible>
-            </Card>
+              </MobileNavCollapsible>
+            </VStack>
 
-            <Button
-              label="Contact"
-              variant="primary"
-              size="lg"
-              width="100%"
-              href="/contact"
-              onClick={closeMobileMenu}
-            />
+            <VStack gap={0} paddingBlockStart={6} className="mecc-mobile-nav-footer">
+              <Button
+                label="Contact"
+                variant="primary"
+                size="lg"
+                width="100%"
+                href="/contact"
+                onClick={closeMobileMenu}
+              />
+            </VStack>
           </VStack>
         </Section>
         <VStack gap={0} vAlign="between" className="mecc-shell-body">
