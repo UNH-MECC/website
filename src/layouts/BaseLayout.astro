@@ -91,6 +91,8 @@ const archiveYears = (await getCollection('archive'))
         --carousel-btn-bg: rgba(19, 18, 17, 0.78);
         --floating-nav-bg: rgba(24, 23, 21, 0.72);
         --floating-nav-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
+        --selection-bg: #FCFCFC;
+        --selection-text: #131211;
       }
       :global(html[data-theme="light"]) {
         color-scheme: light;
@@ -104,12 +106,18 @@ const archiveYears = (await getCollection('archive'))
         --carousel-btn-bg: rgba(255, 255, 255, 0.84);
         --floating-nav-bg: rgba(255, 255, 255, 0.78);
         --floating-nav-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
+        --selection-bg: #131211;
+        --selection-text: #FCFCFC;
       }
       :global(html[data-theme="light"] [data-astryx-theme]) {
         color-scheme: light !important;
       }
       :global(html[data-theme="dark"] [data-astryx-theme]) {
         color-scheme: dark !important;
+      }
+      :global(::selection) {
+        background-color: var(--selection-bg);
+        color: var(--selection-text);
       }
       * {
         scrollbar-width: thin;
