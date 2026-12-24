@@ -876,7 +876,7 @@ export function SiteShell({
             <VStack gap={0} className="mecc-mobile-nav-sections">
               <MobileNavCollapsible
                 trigger={
-                  <Text type="label" color={isProject ? 'accent' : 'primary'}>
+                  <Text type="label" size="lg" color={isProject ? 'accent' : 'primary'}>
                     Project
                   </Text>
                 }
@@ -905,7 +905,7 @@ export function SiteShell({
                       <VStack gap={0.5}>
                         <Text
                           type="label"
-                          size="sm"
+                          size="base"
                           color="inherit"
                           className="mecc-mobile-nav-sub-title"
                         >
@@ -913,7 +913,7 @@ export function SiteShell({
                         </Text>
                         <Text
                           type="supporting"
-                          size="xsm"
+                          size="sm"
                           color="secondary"
                           className="mecc-mobile-nav-sub-desc"
                         >
@@ -929,7 +929,7 @@ export function SiteShell({
 
               <MobileNavCollapsible
                 trigger={
-                  <Text type="label" color={isArchive ? 'accent' : 'primary'}>
+                  <Text type="label" size="lg" color={isArchive ? 'accent' : 'primary'}>
                     Archive
                   </Text>
                 }
@@ -958,7 +958,7 @@ export function SiteShell({
                     <VStack gap={0.5}>
                       <Text
                         type="label"
-                        size="sm"
+                        size="base"
                         color="inherit"
                         className="mecc-mobile-nav-sub-title"
                       >
@@ -966,7 +966,7 @@ export function SiteShell({
                       </Text>
                       <Text
                         type="supporting"
-                        size="xsm"
+                        size="sm"
                         color="secondary"
                         className="mecc-mobile-nav-sub-desc"
                       >
@@ -991,7 +991,7 @@ export function SiteShell({
                       <VStack gap={0.5}>
                         <Text
                           type="label"
-                          size="sm"
+                          size="base"
                           color="inherit"
                           className="mecc-mobile-nav-sub-title"
                         >
@@ -999,7 +999,7 @@ export function SiteShell({
                         </Text>
                         <Text
                           type="supporting"
-                          size="xsm"
+                          size="sm"
                           color="secondary"
                           className="mecc-mobile-nav-sub-desc"
                         >
@@ -1014,7 +1014,7 @@ export function SiteShell({
               <Divider />
 
               <MobileNavCollapsible
-                trigger={<Text type="label">Social</Text>}
+                trigger={<Text type="label" size="lg">Social</Text>}
                 isOpen={isMobileSocialOpen}
                 onOpenChange={setIsMobileSocialOpen}
               >
@@ -1036,7 +1036,7 @@ export function SiteShell({
                     <VStack gap={0.5}>
                       <Text
                         type="label"
-                        size="sm"
+                        size="base"
                         color="inherit"
                         className="mecc-mobile-nav-sub-title"
                       >
@@ -1044,7 +1044,7 @@ export function SiteShell({
                       </Text>
                       <Text
                         type="supporting"
-                        size="xsm"
+                        size="sm"
                         color="secondary"
                         className="mecc-mobile-nav-sub-desc"
                       >
@@ -1065,7 +1065,7 @@ export function SiteShell({
                     <VStack gap={0.5}>
                       <Text
                         type="label"
-                        size="sm"
+                        size="base"
                         color="inherit"
                         className="mecc-mobile-nav-sub-title"
                       >
@@ -1073,7 +1073,7 @@ export function SiteShell({
                       </Text>
                       <Text
                         type="supporting"
-                        size="xsm"
+                        size="sm"
                         color="secondary"
                         className="mecc-mobile-nav-sub-desc"
                       >
