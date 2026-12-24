@@ -31,7 +31,8 @@ export const meccDarkTheme = defineTheme({
     '--color-icon-accent': ['#2563EB', '#6BAEFF'],
     '--color-neutral': ['#E4E4E7', '#2A2826'],
     '--color-border': ['#00000014', '#FFFFFF14'],
-    '--color-overlay-hover': ['#0000000A', '#FFFFFF0D'],
+    '--color-overlay-hover': ['#0000000D', '#FFFFFF0D'],
+    '--color-overlay-pressed': ['#0000000D', '#FFFFFF0D'],
     '--radius-element': '0.375rem',
   },
 });

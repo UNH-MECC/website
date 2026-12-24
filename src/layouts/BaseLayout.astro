@@ -85,7 +85,7 @@ const archiveYears = (await getCollection('archive'))
         --mega-outer-bg: #1E1D1B;
         --mega-outer-border: rgba(255, 255, 255, 0.08);
         --mega-inner-bg: #131211;
-        --mega-hover-bg: rgba(255, 255, 255, 0.06);
+        --mega-hover-bg: rgba(255, 255, 255, 0.05);
         --scrollbar-thumb: rgb(115 115 115);
         --scrollbar-thumb-hover: rgb(155 155 155);
         --carousel-btn-bg: rgba(19, 18, 17, 0.78);
@@ -98,7 +98,7 @@ const archiveYears = (await getCollection('archive'))
         --mega-outer-bg: #F4F4F5;
         --mega-outer-border: rgba(0, 0, 0, 0.08);
         --mega-inner-bg: #FFFFFF;
-        --mega-hover-bg: rgba(0, 0, 0, 0.04);
+        --mega-hover-bg: rgba(0, 0, 0, 0.05);
         --scrollbar-thumb: rgb(160 160 160);
         --scrollbar-thumb-hover: rgb(115 115 115);
         --carousel-btn-bg: rgba(255, 255, 255, 0.84);
@@ -281,8 +281,6 @@ const archiveYears = (await getCollection('archive'))
         padding-inline: 0;
         text-align: left;
         text-decoration: none;
-        --color-overlay-pressed: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
-        --color-overlay-hover: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
         -webkit-tap-highlight-color: transparent;
         transition: opacity 140ms ease, color 140ms ease;
       }
@@ -568,9 +566,8 @@ const archiveYears = (await getCollection('archive'))
         box-shadow: none !important;
         transition: background-color 140ms ease;
       }
-      :global(.mecc-mega-panel .astryx-clickable-card:hover),
       :global(.mecc-mega-panel .astryx-clickable-card:focus-visible) {
-        background-color: var(--mega-hover-bg) !important;
+        background-color: var(--color-overlay-hover) !important;
       }
       :global(html[data-theme="light"] img[src^="/sponsors/"]) {
         filter: brightness(0) opacity(0.85);
