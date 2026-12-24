@@ -54,6 +54,15 @@ const archiveYears = (await getCollection('archive'))
           document.addEventListener('astro:before-swap', function (event) {
             if (event && event.newDocument) {
               applyTheme(event.newDocument);
+              var headerHeight = document.documentElement.style.getPropertyValue(
+                '--mobile-header-height',
+              );
+              if (headerHeight) {
+                event.newDocument.documentElement.style.setProperty(
+                  '--mobile-header-height',
+                  headerHeight,
+                );
+              }
             }
           });
           document.addEventListener('astro:after-swap', function () {
@@ -193,7 +202,10 @@ const archiveYears = (await getCollection('archive'))
       }
       :global(.mecc-mobile-drawer) {
         position: fixed;
-        top: var(--mobile-drawer-top, 65px);
+        top: var(
+          --mobile-drawer-top,
+          calc(var(--size-element-lg, 36px) + var(--spacing-3) * 2 + 1px)
+        );
         right: 0;
         bottom: 0;
         left: 0;
@@ -316,7 +328,10 @@ const archiveYears = (await getCollection('archive'))
           box-shadow: var(--floating-nav-shadow);
         }
         :global(.mecc-shell-body) {
-          padding-top: var(--mobile-header-height, 65px);
+          padding-top: var(
+            --mobile-header-height,
+            calc(var(--size-element-lg, 36px) + var(--spacing-3) * 2 + 1px)
+          );
           min-height: 100dvh;
         }
         :global(.astryx-app-shell-header .astryx-top-nav) {
